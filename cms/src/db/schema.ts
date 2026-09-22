@@ -1,0 +1,87 @@
+// Database schema for the WooDinh Workshop CMS.
+// projects/posts are the CMS-owned content that the public site's build reads at build time.
+// Home/About prose stays out of here — it lives in ../../../build/content.mjs, per the "not
+// editable here" note on the Settings wireframe (that copy changes rarely and its layout
+// depends on its length, so John sends wording through rather than typing it into a CMS field).
+import { pgTable, text, integer, boolean, timestamp, uuid } from 'drizzle-orm/pg-core';
+
+export const projects = pgTable('projects', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  slug: text('slug').notNull().unique(),
+  title: text('title').notNull(),
+  era: text('era').notNull().default('recent'), // 'recent' | 'earlier' — matches site/build/content.mjs `eras`
+  year: integer('year'),
+  timber: text('timber'),
+  dimensions: text('dimensions'),
+  joinery: text('joinery'),
+  description: text('description'),
+  featured: boolean('featured').notNull().default(false),
+  status: text('status').notNull().default('draft'), // 'draft' | 'published'
+  position: integer('position').notNull().default(0), // drag-to-reorder rank; lower = earlier
+  leadPhotoUrl: text('lead_photo_url'),
+  leadPhotoPortrait: boolean('lead_photo_portrait').notNull().default(false),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+// Detail photos (4:3) shown lower on a project's page — separate from the one lead photo above.
+export const projectPhotos = pgTable('project_photos', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  projectId: uuid('project_id').notNull().references(() => projects.id, { onDelete: 'cascade' }),
+  url: text('url').notNull(),
+  position: integer('position').notNull().default(0),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const posts = pgTable('posts', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  slug: text('slug').notNull().unique(),
+  title: text('title').notNull(),
+  date: text('date').notNull(), // yyyy-mm-dd, authored plain (see build/content.mjs longDate)
+  standfirst: text('standfirst'),
+  body: text('body').notNull().default(''), // paragraphs separated by a blank line
+  photoUrl: text('photo_url'),
+  photoPortrait: boolean('photo_portrait').notNull().default(false),
+  published: boolean('published').notNull().default(false),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const enquiries = pgTable('enquiries', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  name: text('name').notNull(),
+  email: text('email').notNull(),
+  message: text('message').notNull(),
+  state: text('state').notNull().default('new'), // 'new' | 'replied' | 'archived'
+  receivedAt: timestamp('received_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+// Single-row table (id always 'main') for "everything on the site that isn't a project" —
+// the Settings screen from the wireframe.
+export const settings = pgTable('settings', {
+  id: text('id').primaryKey().default('main'),
+  location: text('location').notNull().default('Bellingen NSW'),
+  timelineNote: text('timeline_note').notNull().default('Hand-cut joints take longer. Every piece is quoted with its own timeline.'),
+  timelineNoteShort: text('timeline_note_short').notNull().default('Set per piece — hand-cut joinery takes longer than machined.'),
+  acceptingCommissions: boolean('accepting_commissions').notNull().default(true),
+  instagram: text('instagram').notNull().default(''),
+  signInEmail: text('sign_in_email').notNull(), // the only address that can sign in to the CMS
+  enquiriesEmailedTo: text('enquiries_emailed_to').notNull(), // where new enquiries are sent
+});
+
+export const magicLinkTokens = pgTable('magic_link_tokens', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  tokenHash: text('token_hash').notNull().unique(),
+  email: text('email').notNull(),
+  expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+  usedAt: timestamp('used_at', { withTimezone: true }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const sessions = pgTable('sessions', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  tokenHash: text('token_hash').notNull().unique(),
+  email: text('email').notNull(),
+  expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});

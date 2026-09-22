@@ -1,0 +1,40 @@
+@import "tailwindcss";
+
+/* Same Heartwood palette as the public site (site/assets/css/tokens.css), so the CMS reads
+   as the same product. Desktop-only tool (John's call — see memory) — one light theme, no
+   dark mode, no small-screen layout work. */
+:root {
+  --hw-jarrah: #A24E30;
+  --hw-jarrah-deep: #7A3B24;
+  --hw-sawdust: #6B5F4F;
+  --hw-verdigris: #45695E;
+  --hw-oak: #F4EFE6;
+  --hw-sapwood: #FBF8F2;
+  --hw-sanding-dust: #EAD3C4;
+  --hw-clay: #6B311D;
+  --hw-oiled: #2A2318;
+  --hw-ply-edge: #DCD3C2;
+  --hw-scorch: #8B3A2E;
+}
+
+@theme inline {
+  --color-jarrah: var(--hw-jarrah);
+  --color-jarrah-deep: var(--hw-jarrah-deep);
+  --color-sawdust: var(--hw-sawdust);
+  --color-verdigris: var(--hw-verdigris);
+  --color-oak: var(--hw-oak);
+  --color-sapwood: var(--hw-sapwood);
+  --color-sanding-dust: var(--hw-sanding-dust);
+  --color-clay: var(--hw-clay);
+  --color-oiled: var(--hw-oiled);
+  --color-ply-edge: var(--hw-ply-edge);
+  --color-scorch: var(--hw-scorch);
+  --font-display: var(--font-fraunces);
+  --font-ui: var(--font-public-sans);
+}
+
+body {
+  background: var(--hw-sapwood);
+  color: var(--hw-oiled);
+  font-family: var(--font-ui), "Helvetica Neue", Arial, sans-serif;
+}

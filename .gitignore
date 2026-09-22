@@ -1,0 +1,24 @@
+# Dependencies & build output
+node_modules/
+.next/
+out/
+build-output/
+
+# Env / secrets
+.env
+.env.local
+.env.*.local
+
+# Vercel
+.vercel
+
+# OS
+.DS_Store
+
+# Staging assets — raw client-supplied files, not source. Photos are processed into
+# site/assets/img (public site) or Vercel Blob (CMS); the spreadsheet holds tax/financial
+# data and should never end up in git history, even a private repo.
+/files/
+
+# Design reference PDFs — large binaries, not code; kept locally, not worth repo history.
+*.pdf

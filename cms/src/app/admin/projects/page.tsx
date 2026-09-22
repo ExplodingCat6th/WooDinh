@@ -1,0 +1,78 @@
+import Link from 'next/link';
+import { createProject, listProjectsForAdmin, moveProject } from './actions';
+import { Badge, Button } from '@/components/ui';
+
+export default async function ProjectsPage() {
+  const all = await listProjectsForAdmin();
+  const published = all.filter(p => p.status === 'published').length;
+  const drafts = all.length - published;
+  const eras: { id: string; heading: string }[] = [
+    { id: 'recent', heading: '2022 — Now' },
+    { id: 'earlier', heading: '2018 — 2021' },
+  ];
+
+  return (
+    <div className="p-10 max-w-[1100px]">
+      <div className="flex items-start justify-between mb-1">
+        <h1 className="font-display text-[28px] font-semibold text-oiled">Projects</h1>
+        <form action={createProject}>
+          <Button type="submit">+ New project</Button>
+        </form>
+      </div>
+      <p className="text-[13px] text-sawdust mb-8">
+        {published} published · {drafts} draft{drafts === 1 ? '' : 's'}
+      </p>
+
+      {eras.map(era => {
+        const rows = all.filter(p => p.era === era.id);
+        if (!rows.length) return null;
+        return (
+          <section key={era.id} className="mb-10">
+            <h2 className="font-display text-[18px] font-semibold text-oiled border-b border-ply-edge pb-3 mb-1">{era.heading}</h2>
+            <table className="w-full text-[14px]">
+              <thead>
+                <tr className="text-left text-[11px] font-medium tracking-[0.1em] uppercase text-sawdust">
+                  <th className="py-3 font-medium">Title</th>
+                  <th className="py-3 font-medium">Year</th>
+                  <th className="py-3 font-medium">Timber</th>
+                  <th className="py-3 font-medium">Photos</th>
+                  <th className="py-3 font-medium">Status</th>
+                  <th className="py-3 font-medium w-[70px]">Order</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map(p => (
+                  <tr key={p.id} className="border-t border-ply-edge">
+                    <td className="py-3">
+                      <Link href={`/admin/projects/${p.id}`} className="font-medium text-oiled hover:text-jarrah">
+                        {p.title}
+                      </Link>
+                    </td>
+                    <td className="py-3 text-sawdust">{p.year ?? '—'}</td>
+                    <td className="py-3 text-sawdust">{p.timber ?? '—'}</td>
+                    <td className="py-3 text-sawdust">{p.photoCount}</td>
+                    <td className="py-3">
+                      <Badge tone={p.status === 'published' ? 'open' : 'neutral'}>{p.status}</Badge>
+                    </td>
+                    <td className="py-3">
+                      <div className="flex gap-1">
+                        <form action={async () => { 'use server'; await moveProject(p.id, 'up'); }}>
+                          <button type="submit" aria-label="Move up" className="w-7 h-7 rounded border border-ply-edge text-sawdust hover:text-jarrah hover:border-jarrah">↑</button>
+                        </form>
+                        <form action={async () => { 'use server'; await moveProject(p.id, 'down'); }}>
+                          <button type="submit" aria-label="Move down" className="w-7 h-7 rounded border border-ply-edge text-sawdust hover:text-jarrah hover:border-jarrah">↓</button>
+                        </form>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </section>
+        );
+      })}
+
+      {!all.length && <p className="text-sawdust text-[14px]">No projects yet — start with New project above.</p>}
+    </div>
+  );
+}
