@@ -1,17 +1,16 @@
-// Everything John edits lives here. Run `node build/build.mjs` afterwards to regenerate ./site.
+// Static, rarely-changing site copy — nav labels, era headings, and the Home/About/Contact
+// prose. This is the "not editable here" material from the CMS Settings wireframe: it changes
+// about once a year and the hero layout depends on its length, so John sends wording through
+// rather than typing it into a CMS field.
+//
+// Everything else — projects, journal posts, location, timeline note, accepting-commissions,
+// Instagram — now lives in the Workshop CMS database and is pulled in at build time by
+// build/fetch-content.mjs. Run `npm run build` (repo root) to regenerate ./site from it.
 // Copy marked DRAFT is placeholder wording built only from facts in the brief — replace with John's own.
 
 export const site = {
   name: 'WooDinh Craftsmen',
   wordmark: 'WooDinh',
-  location: 'Bellingen NSW',
-  // Commissions are custom and sizes vary, so the site quotes no fixed lead time — it explains
-  // why hand-cut work takes longer instead. Both strings say the same thing at two lengths.
-  timelineNote: 'Hand-cut joints take longer. Every piece is quoted with its own timeline.',
-  timelineNoteShort: 'Set per piece — hand-cut joinery takes longer than machined.',
-  acceptingCommissions: true, // true → "Currently accepting commissions"; false → "Not currently accepting commissions". Never hidden.
-  instagram: '',        // full URL; the footer/contact link only renders when set
-  enquiryEndpoint: '',  // URL that accepts a JSON POST {name,email,message}; the form cannot send until this is set
 };
 
 export const nav = [
@@ -25,52 +24,6 @@ export const nav = [
 export const eras = [
   { id: 'recent', heading: '2022 — Now' },
   { id: 'earlier', heading: '2018 — 2021' },
-];
-
-// `photo`: path relative to site/ (e.g. 'assets/img/workshop-stool.jpg'). Without it a labelled placeholder renders.
-// `portrait`: set when the photo is taller than it is wide, so the detail page shows it upright instead of cropping to 16:9.
-// `description`: John's own words for the project page. Without it a one-line summary is generated from the specs.
-export const projects = [
-  {
-    slug: 'workshop-stool', title: 'Workshop stool', era: 'recent',
-    timber: 'Victorian ash', dimensions: '600 high × 360 dia', joinery: 'Mortise and tenon',
-    photo: 'assets/img/workshop-stool.jpg', portrait: true, featured: true,
-    description: 'A workshop stool in Victorian ash, 600 mm high with a 360 mm round seat. The rails are let into the legs with mortise and tenon joints and dowelled to one another, with further dowels up into the seat top. Glued with expanding glue and finished with two coats of hardwax oil.',
-  },
-  {
-    slug: 'book-stand', title: 'Custom book stand', era: 'recent',
-    timber: 'Beech, jarrah and teak', joinery: 'Half lap',
-    photo: 'assets/img/book-stand.jpg', portrait: true, featured: true,
-    description: 'A book stand made from beech in a half-lap arrangement, standing on left-over teak runners. The jarrah rails are joined with hand-cut mortise and tenons. Filled with putty and finished with hardwax oil.',
-  },
-
-  // DRAFT — placeholder projects from the brief, kept only to show the grid at full height.
-  // Delete these as John's own photos and details come in.
-  { slug: 'dining-table', title: 'Dining table', era: 'recent', year: 2023, timber: 'Tasmanian blackwood', dimensions: '2400 × 1000', joinery: 'Through-dovetail' },
-  { slug: 'wall-cabinet', title: 'Wall cabinet', era: 'recent', year: 2024, timber: 'Queensland maple', dimensions: '900 × 420', joinery: 'Draw-bored mortise' },
-  { slug: 'hall-bench', title: 'Hall bench', era: 'recent', year: 2022, timber: 'Jarrah' },
-  { slug: 'writing-desk', title: 'Writing desk', era: 'recent', year: 2023, timber: 'Silky oak', dimensions: '1400 × 700' },
-  { slug: 'bookcase', title: 'Bookcase', era: 'earlier', year: 2020, timber: 'Tasmanian oak' },
-  { slug: 'side-table', title: 'Side table', era: 'earlier', year: 2019, timber: 'Jarrah', dimensions: '520 × 520' },
-];
-
-// Journal posts, newest first. `date`: ISO yyyy-mm-dd. `body`: one string per paragraph.
-// Set `published: false` to keep a post out of the built site while it is being written.
-export const posts = [
-  {
-    slug: 'why-the-joints-are-cut-by-hand',
-    title: 'Why the joints are cut by hand',
-    date: '2026-09-18',
-    standfirst: 'Mortise and tenon, half lap, dowel — what each one is doing in the work, and why it is worth the extra bench time.', // DRAFT
-    photo: 'assets/img/book-stand.jpg',
-    portrait: true,
-    published: true,
-    body: [ // DRAFT — placeholder wording built from the two projects below. Replace with John's own.
-      'A machine-cut joint is faster to make and it will hold. A hand-cut one is slower, and the reason to do it anyway is that it can be fitted to the timber in front of you rather than to a jig.',
-      'The workshop stool is a fair example. The rails are let into the legs with mortise and tenon joints, dowelled to one another and again up into the seat top. That is a lot of separate joints for a small piece, and each one is cut to the leg it belongs to.',
-      'The book stand is the same idea at a different scale — beech in a half-lap arrangement, jarrah rails on hand-cut mortise and tenons, and teak runners underneath that were left over from another job.',
-    ],
-  },
 ];
 
 export const copy = {

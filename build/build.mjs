@@ -1,12 +1,24 @@
 // Static site generator: node build/build.mjs  →  writes HTML into ./site (assets are authored in place).
+// Projects, journal posts and most of `site` now live in the CMS database — see
+// fetch-content.mjs. content.mjs keeps only what the wireframe's Settings screen calls
+// "not editable here": nav labels, the era headings, and Home/About/Contact prose.
 import { mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { site, nav, eras, projects, posts, copy } from './content.mjs';
+import { site as staticSite, nav, eras, copy } from './content.mjs';
+import { fetchCmsContent } from './fetch-content.mjs';
 
 const OUT = join(dirname(fileURLToPath(import.meta.url)), '..', 'site');
 
+async function main() {
+
+const { projects, posts, settings } = await fetchCmsContent();
+const site = { ...staticSite, ...settings };
+
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+// A CMS-uploaded photo is an absolute Vercel Blob URL; a hand-authored one is a path
+// relative to site/ that still needs the page's own '' / '../' prefix.
+const resolveSrc = (src, prefix) => (src && /^https?:\/\//.test(src) ? src : src && prefix + src);
 const projectHref = (p, prefix) => `${prefix}work/${p.slug}.html`;
 const postHref = (post, prefix) => `${prefix}journal/${post.slug}.html`;
 // Dates are authored as plain yyyy-mm-dd; pin them to UTC so the build machine's timezone cannot shift them a day.
@@ -29,7 +41,7 @@ const meta = (p, { dims = false } = {}) =>
 
 const card = (p, prefix, { dims = false } = {}) => `
 <article class="card">
-  ${photo({ label: 'Project photo', alt: `${p.title} — photo`, src: p.photo && prefix + p.photo, portrait: p.portrait })}
+  ${photo({ label: 'Project photo', alt: `${p.title} — photo`, src: resolveSrc(p.photo, prefix), portrait: p.portrait })}
   <h3 class="card__title"><a href="${projectHref(p, prefix)}">${esc(p.title)}</a></h3>
   ${p.joinery ? `<ul class="chips"><li class="chip">${esc(p.joinery)}</li></ul>` : ''}
   <p class="meta">${meta(p, { dims })}</p>
@@ -251,7 +263,7 @@ const projectPage = p => {
   const specLine = `A ${p.title.toLowerCase()} made in ${p.timber}${p.year ? ` in ${p.year}` : ''}.`;
   const summary = p.description || specLine;
   const lead = photo({
-    label: p.portrait ? 'Lead photo — 3:4' : 'Lead photo — 16:9', alt: `${p.title} — lead photo`, src: p.photo && prefix + p.photo,
+    label: p.portrait ? 'Lead photo — 3:4' : 'Lead photo — 16:9', alt: `${p.title} — lead photo`, src: resolveSrc(p.photo, prefix),
     hint: '<span class="photo-button__hint" aria-hidden="true">Enlarge</span>', tag: 'span', portrait: p.portrait,
   });
   return page({
@@ -274,8 +286,9 @@ const projectPage = p => {
   </div>
 </section>
 <section class="wrap detail-photos" aria-label="Detail photos">
-  ${photo({ label: 'Detail photo — joint', alt: `${p.title} — joint detail` })}
-  ${photo({ label: 'Detail photo — surface', alt: `${p.title} — surface detail` })}
+  ${(p.detailPhotos && p.detailPhotos.length ? p.detailPhotos : [null, null]).map((src, i) =>
+    photo({ label: `Detail photo ${i + 1}`, alt: `${p.title} — detail photo ${i + 1}`, src })
+  ).join('\n  ')}
 </section>
 ${ctaBand(prefix, 'Something like this, in your timber', 'Enquire about a piece like this')}`,
     after: `<dialog class="lightbox" aria-label="${esc(p.title)} — enlarged photo">
@@ -293,7 +306,7 @@ const journal = () => {
   const c = copy.journal;
   const list = live.map(post => `
     <li class="post-item">
-      ${post.photo ? photo({ label: 'Post photo', alt: `${post.title} — photo`, src: post.photo, cls: 'post-item__photo', portrait: post.portrait }) : ''}
+      ${post.photo ? photo({ label: 'Post photo', alt: `${post.title} — photo`, src: resolveSrc(post.photo, ''), cls: 'post-item__photo', portrait: post.portrait }) : ''}
       <div class="post-item__body">
         <p class="meta"><time datetime="${esc(post.date)}">${esc(longDate(post.date))}</time></p>
         <h2 class="post-item__title"><a href="${postHref(post, '')}">${esc(post.title)}</a></h2>
@@ -328,7 +341,7 @@ const postPage = post => {
   <h1 class="display">${esc(post.title)}</h1>
   ${post.standfirst ? `<p class="lead prose post-head__standfirst">${esc(post.standfirst)}</p>` : ''}
 </section>
-${post.photo ? `<section class="wrap section section--tight">${photo({ label: 'Post photo', alt: `${post.title} — photo`, src: prefix + post.photo, cls: post.portrait ? 'post-photo post-photo--portrait' : 'post-photo', portrait: post.portrait })}</section>` : ''}
+${post.photo ? `<section class="wrap section section--tight">${photo({ label: 'Post photo', alt: `${post.title} — photo`, src: resolveSrc(post.photo, prefix), cls: post.portrait ? 'post-photo post-photo--portrait' : 'post-photo', portrait: post.portrait })}</section>` : ''}
 <section class="wrap section section--tight">
   <div class="prose">${post.body.map(t => `<p>${esc(t)}</p>`).join('')}</div>
 </section>
@@ -357,3 +370,7 @@ for (const [path, html] of Object.entries(files)) writeFileSync(join(OUT, path),
 writeFileSync(join(OUT, 'assets/favicon.svg'),
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" fill="#F4EFE6"/><circle cx="16" cy="16" r="6" fill="#A24E30"/></svg>\n');
 console.log(`Wrote ${Object.keys(files).length} pages to ${OUT}`);
+
+}
+
+main().catch(err => { console.error(err); process.exit(1); });
