@@ -3,8 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "dotenv -e .env.local -- node build/build.mjs",
-    "publish-site": "npm run build && cd site && npx vercel deploy --prod"
+    "build": "node build/build.mjs",
+    "build:local": "dotenv -e .env.local -- node build/build.mjs",
+    "publish-site": "npm run build:local && cd site && npx vercel deploy --prod"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.0.2"
