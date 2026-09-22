@@ -22,3 +22,4 @@ build-output/
 
 # Design reference PDFs — large binaries, not code; kept locally, not worth repo history.
 *.pdf
+.claude/

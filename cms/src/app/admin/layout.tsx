@@ -6,6 +6,7 @@ const PUBLIC_SITE_URL = process.env.PUBLIC_SITE_URL || 'https://woodinh-website.
 
 const NAV = [
   { href: '/admin/projects', label: 'Projects' },
+  { href: '/admin/journal', label: 'Journal' },
   { href: '/admin/enquiries', label: 'Enquiries' },
   { href: '/admin/settings', label: 'Settings' },
 ];

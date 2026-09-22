@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Silences a lockfile-ambiguity warning: the repo root also has a package.json/lockfile
+  // (for build/build.mjs's own tiny dependency), separate from this app's.
+  turbopack: { root: __dirname },
   images: {
     remotePatterns: [{ protocol: 'https', hostname: '*.public.blob.vercel-storage.com' }],
   },
