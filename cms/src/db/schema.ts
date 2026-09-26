@@ -66,6 +66,7 @@ export const settings = pgTable('settings', {
   acceptingCommissions: boolean('accepting_commissions').notNull().default(true),
   instagram: text('instagram').notNull().default(''),
   signInEmail: text('sign_in_email').notNull(), // the only address that can sign in to the CMS
+  signInEmailAlt: text('sign_in_email_alt'), // optional backup address — either can sign in
   enquiriesEmailedTo: text('enquiries_emailed_to').notNull(), // where new enquiries are sent
 });
 

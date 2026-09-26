@@ -29,7 +29,8 @@ export async function requestMagicLink(email: string, appUrl: string) {
   const db = getDb();
   const s = await getSettings();
   const normalized = email.trim().toLowerCase();
-  if (!s || normalized !== s.signInEmail.trim().toLowerCase()) return;
+  const allowed = [s?.signInEmail, s?.signInEmailAlt].filter(Boolean).map(a => a!.trim().toLowerCase());
+  if (!s || !allowed.includes(normalized)) return;
 
   const raw = randomBytes(32).toString('base64url');
   await db.insert(magicLinkTokens).values({
