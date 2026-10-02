@@ -29,22 +29,52 @@ export const eras = [
 export const copy = {
   home: {
     description: 'WooDinh Craftsmen — bespoke hand-jointed timber furniture and joinery, made to commission by John Dinh in Bellingen, NSW.',
-    headline: 'Hand-cut joints in Australian hardwood',
-    lead: 'John Dinh builds furniture and joinery to commission from his workshop in Bellingen, NSW. Each piece is made one at a time.', // DRAFT
+    headline: 'Hand made furniture and homewares with unparalleled quality',
+    lead: 'We prioritise hand made joints and subscribe to the Japanese philosophy of quality and perfection first.',
     body: [
-      'Every commission starts with a conversation about the piece, the room it is for, and the timber.', // DRAFT
+      'Every commission starts with the end goal of perfection in mind.',
     ],
     cta: 'Enquire about a commission',
   },
   about: {
     description: 'About John Dinh and WooDinh Craftsmen: method and hand-cut joinery for bespoke timber furniture made in Bellingen, NSW.',
-    intro: 'WooDinh Craftsmen is the workshop of John Dinh in Bellingen, NSW, making bespoke timber furniture and joinery to commission.', // DRAFT
-    middle: 'The work is joined by hand — through-dovetails and draw-bored mortise and tenons among them — and finished in the same workshop.', // DRAFT
-    method: [
-      { title: 'Conversation', body: 'We talk through the piece, the room it is for, and the timber.' }, // DRAFT
-      { title: 'Drawing & deposit', body: 'John sends a drawing for your approval. A deposit starts the work.' }, // DRAFT
-      { title: 'Bench work', body: 'The piece is cut, fitted and finished by hand in the Bellingen workshop.' }, // DRAFT
+    intro: 'WooDinh Craftsmen is a specialist manufacturer of bespoke furniture and homewares including stools, benches, book stands, cutlery holders and more.',
+    company: [
+      'This company was founded with the Japanese philosophy of “Quality First”. We prioritise quality over delivery turnaround times and strongly believe that rushing projects from start to finish is a quick and easy method to wasting both time and money.',
+      'We believe that the mark of a true craftsman is as follows:',
     ],
+    principles: [
+      'The quality of work is directly related to the care and intention of the maker',
+      'The use of technology and power tools is not mutually exclusive with the usage of hand made joints',
+      'There is inherent value in handmade joints and manual techniques, much larger than is directly visible.',
+    ],
+    guarantee: 'We stand by the quality of our projects, if you’re not satisfied with the finished item, we will try to rectify it or remake the parts required to fix it.',
+    founder: {
+      heading: 'Founder History',
+      before: [
+        'As a former forensic structural engineer, I have directly felt the effects of the short turnaround times and demanding KPIs. Each and every day was forever chasing the demands of the three parties. Clients wanted projects back faster with the highest quality with flexibility to make changes whenever they felt it needed. Bosses wanted more projects done in less time and done in one go. I wanted to take my time to ensure that my work was correct.',
+        'This was an impossible battle and led to my departure from the industry and drove me to commence my long-standing desire: to take up woodworking in some form. Thanks to free TAFE in Victoria, I had that chance with the Cert II in Cabinet Making and Timber Technology. The first day that I picked up the tools, I fell in love with the field that I had been long waiting to enter.',
+        'I have had many experiences during TAFE but my biggest takeaway was this, rushing or even just trying to force speed into my work was a great way to destroy the quality of the work. My very first toolbox is a testament to this. In this project, there are 8 dovetail joints, with a clear delineation in quality of them. Where I have rushed, you can easily see gaps and mistakes. Where I haven’t rushed, the quality of the joints is vastly superior (albeit not bad for a first time).',
+      ],
+      // Placeholders until John sends the toolbox photos his copy asks for at this point.
+      photos: [
+        { label: 'Toolbox photo', alt: 'John’s first toolbox' },
+        { label: 'Dovetail joints — comparison', alt: 'Rushed and unrushed dovetail joints on the toolbox, side by side' },
+      ],
+      after: [
+        'Since then I have made it my guiding principle to never rush anything I do. As Winston from John Wick says, “How you do anything is how you do everything”',
+      ],
+    },
+    process: {
+      heading: 'Commission Process',
+      intro: 'We work on a commission basis where we can negotiate the particulars of any project you have in mind.',
+      steps: [
+        'Submit a short brief describing what you would like made, any timber preferences, the conditions it will be situated in (such as the room lighting or environment) and size requirements.',
+        'You’ll be contacted about this and we will enquire about any further information that we may require.',
+        'From there, we will create a rough sketch and/or a digital render of the item to confirm that it matches what you’ve envisioned.',
+        'A quote will be drawn up and once the materials deposit is paid, we will set about making your project.',
+      ],
+    },
   },
   pastWorks: {
     description: 'Past works by WooDinh Craftsmen: hand-jointed timber furniture made in Bellingen, NSW, from 2018 to now.',

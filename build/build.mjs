@@ -163,19 +163,34 @@ const about = () => {
   <div class="prose about-intro"><p class="lead">${esc(c.intro)}</p></div>
 </section>
 <section class="wrap section section--tight">
-  ${photo({ label: 'Workshop photo — full width', alt: 'The Bellingen workshop bench', cls: 'about-photo' })}
+  <div class="prose">
+    ${c.company.map(t => `<p>${esc(t)}</p>`).join('\n    ')}
+    <ul class="principles">
+      ${c.principles.map(t => `<li>${esc(t)}</li>`).join('\n      ')}
+    </ul>
+    <p>${esc(c.guarantee)}</p>
+  </div>
 </section>
 <section class="wrap section section--tight">
-  <div class="prose"><p>${esc(c.middle)}</p></div>
+  ${photo({ label: 'Workshop photo — full width', alt: 'The Bellingen workshop bench', cls: 'about-photo' })}
+</section>
+<section class="wrap section" aria-labelledby="founder-h">
+  <h2 class="h-section rule about-heading" id="founder-h">${esc(c.founder.heading)}</h2>
+  <div class="prose about-body">${c.founder.before.map(t => `<p>${esc(t)}</p>`).join('')}</div>
+  <div class="grid-2">
+    ${c.founder.photos.map(ph => photo(ph)).join('\n    ')}
+  </div>
+  <div class="prose about-body">${c.founder.after.map(t => `<p>${esc(t)}</p>`).join('')}</div>
 </section>
 <section class="wrap section section--tight">
   ${photo({ label: 'Portrait of John', alt: 'Portrait of John Dinh at work', cls: 'about-portrait' })}
 </section>
 <section class="wrap section" aria-labelledby="method-h">
   <div class="narrow">
-    <h2 class="h-section rule" id="method-h">Method</h2>
+    <h2 class="h-section rule about-heading" id="method-h">${esc(c.process.heading)}</h2>
+    <div class="prose about-body"><p>${esc(c.process.intro)}</p></div>
     <ol class="method">
-      ${c.method.map((m, i) => `<li class="step"><span class="step__num">0${i + 1}</span><span class="step__title">${esc(m.title)}</span><span class="step__body">${esc(m.body)}</span></li>`).join('\n      ')}
+      ${c.process.steps.map((t, i) => `<li class="step"><span class="step__num">0${i + 1}</span><span class="step__body">${esc(t)}</span></li>`).join('\n      ')}
     </ol>
   </div>
 </section>

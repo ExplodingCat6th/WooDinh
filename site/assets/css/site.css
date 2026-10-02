@@ -198,7 +198,12 @@ a,button,.btn,.chip{transition:color 140ms ease-out,background-color 140ms ease-
 .step__num{font:500 12px/1 var(--font-ui);letter-spacing:.1em;color:var(--color-primary)}
 .step__title{font:600 17px/1.4 var(--font-display)}
 .step__body{font:400 var(--text-body-sm-size)/var(--text-body-sm-lh) var(--font-ui);color:var(--text-body);max-width:34ch}
-@media (min-width:768px){.method{grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;padding-top:32px}}
+@media (min-width:768px){.method{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 48px;padding-top:32px}}
+.step__body{max-width:46ch}
+.about-heading{padding-bottom:16px}
+.about-body{padding-top:24px}
+.principles{padding-left:1.2em;list-style:disc}
+.principles>li+li{margin-top:.5em}
 
 /* ---------- Past Works ---------- */
 .era{padding-top:40px}
