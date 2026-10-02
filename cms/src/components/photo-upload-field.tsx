@@ -2,6 +2,7 @@
 
 import { useRef, useTransition } from 'react';
 import Image from 'next/image';
+import { Spinner } from './ui';
 
 // A file input that uploads the moment a photo is chosen — no separate "upload" click,
 // matching the wireframe's drop-photo affordance. `action` is the bound server action.
@@ -26,7 +27,8 @@ export function PhotoUploadField({
       className="block"
     >
       <label
-        className="relative block w-full overflow-hidden rounded-md border border-ply-edge bg-oak cursor-pointer group"
+        aria-busy={pending}
+        className={`relative block w-full overflow-hidden rounded-md border border-ply-edge bg-oak group transition-colors hover:border-jarrah focus-within:ring-2 focus-within:ring-jarrah ${pending ? 'cursor-progress' : 'cursor-pointer'}`}
         style={{ aspectRatio: ratio.replace('/', ' / ') }}
       >
         {currentUrl ? (
@@ -36,8 +38,10 @@ export function PhotoUploadField({
             {label}
           </span>
         )}
-        <span className="absolute inset-0 bg-oiled/0 group-hover:bg-oiled/30 transition-colors flex items-center justify-center opacity-0 group-hover:opacity-100">
-          <span className="text-[11px] font-medium tracking-[0.1em] uppercase text-sapwood px-3 py-1.5 bg-oiled/70 rounded">
+        {/* Hover-only normally, but held on screen for the whole upload — a photo can take a while. */}
+        <span className={`absolute inset-0 transition-colors flex items-center justify-center ${pending ? 'bg-oiled/40 opacity-100' : 'bg-oiled/0 group-hover:bg-oiled/30 opacity-0 group-hover:opacity-100'}`}>
+          <span role="status" className="inline-flex items-center gap-2 text-[11px] font-medium tracking-[0.1em] uppercase text-sapwood px-3 py-1.5 bg-oiled/70 rounded">
+            {pending && <Spinner className="!w-3 !h-3" />}
             {pending ? 'Uploading…' : currentUrl ? 'Replace' : 'Drop photo'}
           </span>
         </span>

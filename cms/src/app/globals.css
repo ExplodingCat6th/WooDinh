@@ -33,6 +33,15 @@
   --font-ui: var(--font-public-sans);
 }
 
+/* Tailwind resets buttons to the default arrow cursor; anything clickable here gets the hand. */
+@layer base {
+  button:not(:disabled),
+  select,
+  label:has(input[type="checkbox"]) {
+    cursor: pointer;
+  }
+}
+
 body {
   background: var(--hw-sapwood);
   color: var(--hw-oiled);

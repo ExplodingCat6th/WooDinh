@@ -33,7 +33,7 @@ export default async function EnquiriesPage() {
               <th className="py-3 font-medium">From</th>
               <th className="py-3 font-medium">Piece</th>
               <th className="py-3 font-medium">Received</th>
-              <th className="py-3 font-medium w-[160px]">State</th>
+              <th className="py-3 font-medium w-[190px]">State</th>
             </tr>
           </thead>
           <tbody>

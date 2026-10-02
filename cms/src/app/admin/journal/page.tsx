@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { createPost, listPostsForAdmin } from './actions';
-import { Badge, Button } from '@/components/ui';
+import { Badge } from '@/components/ui';
+import { SubmitButton } from '@/components/submit-button';
 
 export default async function JournalPage() {
   const rows = await listPostsForAdmin();
@@ -11,7 +12,7 @@ export default async function JournalPage() {
       <div className="flex items-start justify-between mb-1">
         <h1 className="font-display text-[28px] font-semibold text-oiled">Journal</h1>
         <form action={createPost}>
-          <Button type="submit">+ New post</Button>
+          <SubmitButton pendingLabel="Creating…">+ New post</SubmitButton>
         </form>
       </div>
       <p className="text-[13px] text-sawdust mb-8">

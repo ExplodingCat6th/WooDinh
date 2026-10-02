@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { createProject, listProjectsForAdmin, moveProject } from './actions';
-import { Badge, Button } from '@/components/ui';
+import { Badge } from '@/components/ui';
+import { SubmitButton, IconSubmitButton } from '@/components/submit-button';
 
 export default async function ProjectsPage() {
   const all = await listProjectsForAdmin();
@@ -16,7 +17,7 @@ export default async function ProjectsPage() {
       <div className="flex items-start justify-between mb-1">
         <h1 className="font-display text-[28px] font-semibold text-oiled">Projects</h1>
         <form action={createProject}>
-          <Button type="submit">+ New project</Button>
+          <SubmitButton pendingLabel="Creating…">+ New project</SubmitButton>
         </form>
       </div>
       <p className="text-[13px] text-sawdust mb-8">
@@ -57,10 +58,10 @@ export default async function ProjectsPage() {
                     <td className="py-3">
                       <div className="flex gap-1">
                         <form action={async () => { 'use server'; await moveProject(p.id, 'up'); }}>
-                          <button type="submit" aria-label="Move up" className="w-7 h-7 rounded border border-ply-edge text-sawdust hover:text-jarrah hover:border-jarrah">↑</button>
+                          <IconSubmitButton aria-label="Move up" className="inline-flex items-center justify-center w-7 h-7 rounded border border-ply-edge text-sawdust transition-colors hover:text-jarrah hover:border-jarrah active:bg-oak disabled:cursor-progress">↑</IconSubmitButton>
                         </form>
                         <form action={async () => { 'use server'; await moveProject(p.id, 'down'); }}>
-                          <button type="submit" aria-label="Move down" className="w-7 h-7 rounded border border-ply-edge text-sawdust hover:text-jarrah hover:border-jarrah">↓</button>
+                          <IconSubmitButton aria-label="Move down" className="inline-flex items-center justify-center w-7 h-7 rounded border border-ply-edge text-sawdust transition-colors hover:text-jarrah hover:border-jarrah active:bg-oak disabled:cursor-progress">↓</IconSubmitButton>
                         </form>
                       </div>
                     </td>

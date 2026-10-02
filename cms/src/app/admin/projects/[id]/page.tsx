@@ -3,8 +3,8 @@ import { eq, isNotNull } from 'drizzle-orm';
 import { getDb } from '@/db';
 import { projects, projectPhotos } from '@/db/schema';
 import { updateProject, deleteProject, setLeadPhoto, setLeadPhotoOrientation, addDetailPhoto, removeDetailPhoto } from '../actions';
-import { Button, Field, Input, Select, Textarea, LinkButton } from '@/components/ui';
-import { ConfirmSubmitButton } from '@/components/confirm-submit-button';
+import { Field, Input, Select, Textarea, LinkButton } from '@/components/ui';
+import { SubmitButton, SaveScope, ScopedForm, IconSubmitButton } from '@/components/submit-button';
 import { PhotoUploadField } from '@/components/photo-upload-field';
 import { OrientationToggle } from '@/components/orientation-toggle';
 
@@ -29,7 +29,7 @@ export default async function ProjectEditorPage({ params }: { params: Promise<{ 
   const boundAddDetail = addDetailPhoto.bind(null, id);
 
   return (
-    <div>
+    <SaveScope>
       {/* The Save button lives in the sticky header but submits this form via the `form`
           attribute — a real <form> can't wrap the header AND the photo panel below, because
           the photo panel holds its own independent forms and HTML forms can't nest. */}
@@ -47,12 +47,12 @@ export default async function ProjectEditorPage({ params }: { params: Promise<{ 
           >
             Preview on site ↗
           </a>
-          <Button type="submit" form={FORM_ID}>Save changes</Button>
+          <SubmitButton form={FORM_ID} pendingLabel="Saving…" doneLabel="Saved">Save changes</SubmitButton>
         </div>
       </header>
 
       <div className="px-10 py-8 grid grid-cols-[1fr_360px] gap-12 max-w-[1200px]">
-        <form id={FORM_ID} action={boundUpdate} className="flex flex-col gap-6">
+        <ScopedForm id={FORM_ID} action={boundUpdate} className="flex flex-col gap-6">
           <Field label="Title" htmlFor="title">
             <Input id="title" name="title" defaultValue={project.title} required />
           </Field>
@@ -100,7 +100,7 @@ export default async function ProjectEditorPage({ params }: { params: Promise<{ 
             <input type="checkbox" name="featured" defaultChecked={project.featured} className="accent-jarrah" />
             Feature on the home page
           </label>
-        </form>
+        </ScopedForm>
 
         <div className="flex flex-col gap-6">
           <div>
@@ -125,7 +125,7 @@ export default async function ProjectEditorPage({ params }: { params: Promise<{ 
                     <img src={photo.url} alt="" className="absolute inset-0 w-full h-full object-cover" />
                   </div>
                   <form action={async () => { 'use server'; await removeDetailPhoto(photo.id, id); }} className="absolute top-1.5 right-1.5">
-                    <button type="submit" className="w-6 h-6 rounded bg-oiled/70 text-sapwood text-[13px] leading-none hover:bg-scorch" aria-label="Remove photo">×</button>
+                    <IconSubmitButton className="inline-flex items-center justify-center w-6 h-6 rounded bg-oiled/70 text-sapwood text-[13px] leading-none transition-colors hover:bg-scorch disabled:cursor-progress" aria-label="Remove photo">×</IconSubmitButton>
                   </form>
                 </div>
               ))}
@@ -136,8 +136,8 @@ export default async function ProjectEditorPage({ params }: { params: Promise<{ 
       </div>
 
       <form action={boundDelete} className="px-10 pb-10">
-        <ConfirmSubmitButton confirm={`Delete "${project.title}"? This can't be undone.`}>Delete project</ConfirmSubmitButton>
+        <SubmitButton variant="danger" pendingLabel="Deleting…" confirm={`Delete "${project.title}"? This can't be undone.`}>Delete project</SubmitButton>
       </form>
-    </div>
+    </SaveScope>
   );
 }

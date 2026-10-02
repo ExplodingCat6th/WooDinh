@@ -3,8 +3,8 @@ import { eq } from 'drizzle-orm';
 import { getDb } from '@/db';
 import { posts } from '@/db/schema';
 import { updatePost, deletePost, setPostPhoto, setPostPhotoOrientation } from '../actions';
-import { Button, Field, Input, Textarea, LinkButton } from '@/components/ui';
-import { ConfirmSubmitButton } from '@/components/confirm-submit-button';
+import { Field, Input, Textarea, LinkButton } from '@/components/ui';
+import { SubmitButton, SaveScope, ScopedForm } from '@/components/submit-button';
 import { PhotoUploadField } from '@/components/photo-upload-field';
 import { OrientationToggle } from '@/components/orientation-toggle';
 
@@ -22,7 +22,7 @@ export default async function PostEditorPage({ params }: { params: Promise<{ id:
   const boundSetPhoto = setPostPhoto.bind(null, id);
 
   return (
-    <div>
+    <SaveScope>
       {/* Same reason as the project editor: the Save button lives in the sticky header and
           submits the form below via the `form` attribute, rather than wrapping the photo
           panel's own independent forms (HTML forms can't nest). */}
@@ -42,12 +42,12 @@ export default async function PostEditorPage({ params }: { params: Promise<{ id:
               Preview on site ↗
             </a>
           )}
-          <Button type="submit" form={FORM_ID}>Save changes</Button>
+          <SubmitButton form={FORM_ID} pendingLabel="Saving…" doneLabel="Saved">Save changes</SubmitButton>
         </div>
       </header>
 
       <div className="px-10 py-8 grid grid-cols-[1fr_360px] gap-12 max-w-[1200px]">
-        <form id={FORM_ID} action={boundUpdate} className="flex flex-col gap-6">
+        <ScopedForm id={FORM_ID} action={boundUpdate} className="flex flex-col gap-6">
           <Field label="Title" htmlFor="title">
             <Input id="title" name="title" defaultValue={post.title} required />
           </Field>
@@ -71,7 +71,7 @@ export default async function PostEditorPage({ params }: { params: Promise<{ id:
           <Field label="Body" htmlFor="body" hint="Plain text. Leave a blank line between paragraphs.">
             <Textarea id="body" name="body" rows={16} defaultValue={post.body} />
           </Field>
-        </form>
+        </ScopedForm>
 
         <div className="flex flex-col gap-6">
           <div>
@@ -88,8 +88,8 @@ export default async function PostEditorPage({ params }: { params: Promise<{ id:
       </div>
 
       <form action={boundDelete} className="px-10 pb-10">
-        <ConfirmSubmitButton confirm={`Delete "${post.title}"? This can't be undone.`}>Delete post</ConfirmSubmitButton>
+        <SubmitButton variant="danger" pendingLabel="Deleting…" confirm={`Delete "${post.title}"? This can't be undone.`}>Delete post</SubmitButton>
       </form>
-    </div>
+    </SaveScope>
   );
 }

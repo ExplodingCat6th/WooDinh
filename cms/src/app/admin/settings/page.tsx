@@ -1,6 +1,7 @@
 import { getSettings } from '@/lib/auth';
 import { updateSettings, signOutEverywhereAction } from './actions';
-import { Button, Field, Input } from '@/components/ui';
+import { Field, Input } from '@/components/ui';
+import { SubmitButton } from '@/components/submit-button';
 
 export default async function SettingsPage() {
   const s = await getSettings();
@@ -54,12 +55,12 @@ export default async function SettingsPage() {
         </section>
 
         <div>
-          <Button type="submit">Save settings</Button>
+          <SubmitButton pendingLabel="Saving…" doneLabel="Saved">Save settings</SubmitButton>
         </div>
       </form>
 
       <form action={signOutEverywhereAction} className="mt-4">
-        <Button type="submit" variant="ghost">Sign out everywhere</Button>
+        <SubmitButton variant="ghost" pendingLabel="Signing out…">Sign out everywhere</SubmitButton>
       </form>
 
       <section className="mt-10 pt-8 border-t border-ply-edge">
