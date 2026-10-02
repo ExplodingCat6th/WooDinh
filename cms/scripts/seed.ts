@@ -10,9 +10,9 @@ async function main() {
     console.log('Settings row already exists, leaving it alone:', existing[0]);
     return;
   }
-  // TODO before handing this to John: update signInEmail / enquiriesEmailedTo to his real
-  // address from the CMS Settings screen. Seeded to Wilson's address so the auth flow and
-  // enquiry emails are testable right away.
+  // TODO before handing this to John: update signInEmail (it must be a Google account) and
+  // enquiriesEmailedTo to his real address from the CMS Settings screen. Seeded to Wilson's
+  // address so sign-in and enquiry emails are testable right away.
   await db.insert(settings).values({
     id: 'main',
     signInEmail: 'wilsonnguyen257@gmail.com',

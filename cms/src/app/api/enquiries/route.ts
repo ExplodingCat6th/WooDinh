@@ -37,9 +37,13 @@ export async function POST(request: NextRequest) {
   const db = getDb();
   await db.insert(enquiries).values(parsed.data);
 
-  const settings = await getSettings();
-  if (settings?.enquiriesEmailedTo) {
-    await sendEnquiryEmail(settings.enquiriesEmailedTo, parsed.data);
+  // The saved row is the record; the email is only a notification, so a mail failure must
+  // not turn a stored enquiry into an error for the person who sent it.
+  try {
+    const settings = await getSettings();
+    if (settings?.enquiriesEmailedTo) await sendEnquiryEmail(settings.enquiriesEmailedTo, parsed.data);
+  } catch (err) {
+    console.error('[email] enquiry saved but the notification email failed:', err);
   }
 
   return withCors(NextResponse.json({ ok: true }));

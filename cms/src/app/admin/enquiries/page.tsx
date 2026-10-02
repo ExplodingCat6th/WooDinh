@@ -21,7 +21,7 @@ export default async function EnquiriesPage() {
     <div className="p-10 max-w-[1000px]">
       <h1 className="font-display text-[28px] font-semibold text-oiled mb-1">Enquiries</h1>
       <p className="text-[13px] text-sawdust mb-8">
-        Enquiries also arrive by email — this list is the record, not a second inbox to check.
+        Every enquiry from the contact form is kept here, and is also emailed to the address in Settings. Click an address to reply from your own email.
       </p>
 
       {!rows.length && <p className="text-sawdust text-[14px]">No enquiries yet.</p>}
@@ -41,7 +41,7 @@ export default async function EnquiriesPage() {
               <tr key={row.id} className="border-t border-ply-edge align-top">
                 <td className="py-3 pr-4">
                   <p className="font-medium text-oiled">{row.name}</p>
-                  <p className="text-sawdust text-[13px]">{row.email}</p>
+                  <a href={`mailto:${row.email}`} className="text-jarrah text-[13px] underline underline-offset-2">{row.email}</a>
                 </td>
                 <td className="py-3 pr-4 max-w-[380px] text-oiled">{row.message}</td>
                 <td className="py-3 pr-4 text-sawdust whitespace-nowrap">{relativeReceived(row.receivedAt)}</td>

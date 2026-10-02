@@ -37,20 +37,20 @@ export default async function SettingsPage() {
 
         <section className="flex flex-col gap-6 pb-8 border-b border-ply-edge">
           <h2 className="text-[11px] font-medium tracking-[0.1em] uppercase text-sawdust">Enquiries</h2>
-          <Field label="Enquiries are emailed to" htmlFor="enquiriesEmailedTo" hint="The inbox is the record; this is where the email lands.">
+          <Field label="Enquiries are emailed to" htmlFor="enquiriesEmailedTo" hint="Each new enquiry is emailed here; reply to that email to answer the person. Leave blank to turn the emails off — enquiries are always kept on the Enquiries page.">
             <Input id="enquiriesEmailedTo" name="enquiriesEmailedTo" type="email" defaultValue={s.enquiriesEmailedTo} />
           </Field>
         </section>
 
         <section className="flex flex-col gap-6 pb-8 border-b border-ply-edge">
           <h2 className="text-[11px] font-medium tracking-[0.1em] uppercase text-sawdust">Workshop account</h2>
-          <Field label="Sign-in email" htmlFor="signInEmail" hint="The main address that can sign in.">
+          <Field label="Sign-in email" htmlFor="signInEmail" hint="The Google account that can sign in.">
             <Input id="signInEmail" name="signInEmail" type="email" defaultValue={s.signInEmail} />
           </Field>
           <Field label="Alternative sign-in email" htmlFor="signInEmailAlt" hint="Optional backup — either address can sign in. Leave blank if you don't need one.">
             <Input id="signInEmailAlt" name="signInEmailAlt" type="email" defaultValue={s.signInEmailAlt ?? ''} />
           </Field>
-          <p className="text-[12px] text-sawdust">No password. Signing in sends a link to whichever address you enter; a session lasts 30 days.</p>
+          <p className="text-[12px] text-sawdust">Each address must be a Google account — sign-in is with Google. A session lasts 30 days.</p>
         </section>
 
         <div>

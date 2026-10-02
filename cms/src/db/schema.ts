@@ -65,18 +65,9 @@ export const settings = pgTable('settings', {
   timelineNoteShort: text('timeline_note_short').notNull().default('Set per piece — hand-cut joinery takes longer than machined.'),
   acceptingCommissions: boolean('accepting_commissions').notNull().default(true),
   instagram: text('instagram').notNull().default(''),
-  signInEmail: text('sign_in_email').notNull(), // the only address that can sign in to the CMS
+  signInEmail: text('sign_in_email').notNull(), // the Google account that can sign in to the CMS
   signInEmailAlt: text('sign_in_email_alt'), // optional backup address — either can sign in
-  enquiriesEmailedTo: text('enquiries_emailed_to').notNull(), // where new enquiries are sent
-});
-
-export const magicLinkTokens = pgTable('magic_link_tokens', {
-  id: uuid('id').primaryKey().defaultRandom(),
-  tokenHash: text('token_hash').notNull().unique(),
-  email: text('email').notNull(),
-  expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
-  usedAt: timestamp('used_at', { withTimezone: true }),
-  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  enquiriesEmailedTo: text('enquiries_emailed_to').notNull(), // where new enquiries are emailed; '' turns the emails off
 });
 
 export const sessions = pgTable('sessions', {

@@ -19,8 +19,8 @@ export async function updateSettings(formData: FormData) {
       acceptingCommissions: formData.get('acceptingCommissions') === 'on',
       instagram: String(formData.get('instagram') ?? '').trim(),
       signInEmail: String(formData.get('signInEmail') ?? '').trim().toLowerCase(),
-      signInEmailAlt: String(formData.get('signInEmailAlt') ?? '').trim().toLowerCase() || null,
       enquiriesEmailedTo: String(formData.get('enquiriesEmailedTo') ?? '').trim().toLowerCase(),
+      signInEmailAlt: String(formData.get('signInEmailAlt') ?? '').trim().toLowerCase() || null,
     })
     .where(eq(settings.id, 'main'));
 

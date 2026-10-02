@@ -1,5 +1,8 @@
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
+import { count, eq } from 'drizzle-orm';
+import { getDb } from '@/db';
+import { enquiries } from '@/db/schema';
 import { getSessionEmail } from '@/lib/auth';
 
 const PUBLIC_SITE_URL = process.env.PUBLIC_SITE_URL || 'https://woodinh-website.vercel.app';
@@ -14,6 +17,12 @@ const NAV = [
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const email = await getSessionEmail();
   if (!email) redirect('/login');
+
+  // Shown beside the Enquiries nav item — the email notification can fail or be turned off.
+  const [{ newEnquiries }] = await getDb()
+    .select({ newEnquiries: count() })
+    .from(enquiries)
+    .where(eq(enquiries.state, 'new'));
 
   return (
     <div className="min-h-screen flex">
@@ -30,9 +39,14 @@ export default async function AdminLayout({ children }: { children: React.ReactN
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  className="block px-3 py-2.5 rounded-md text-[13px] font-medium text-sawdust hover:text-jarrah hover:bg-white"
+                  className="flex items-center justify-between px-3 py-2.5 rounded-md text-[13px] font-medium text-sawdust hover:text-jarrah hover:bg-white"
                 >
                   {item.label}
+                  {item.href === '/admin/enquiries' && newEnquiries > 0 && (
+                    <span className="min-w-[20px] px-1.5 py-0.5 rounded-full bg-jarrah text-sapwood text-[11px] text-center" aria-label={`${newEnquiries} new`}>
+                      {newEnquiries}
+                    </span>
+                  )}
                 </Link>
               </li>
             ))}
