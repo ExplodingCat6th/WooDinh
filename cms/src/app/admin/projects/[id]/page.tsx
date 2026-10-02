@@ -7,6 +7,7 @@ import { Field, Input, Select, Textarea, LinkButton } from '@/components/ui';
 import { SubmitButton, SaveScope, ScopedForm, IconSubmitButton } from '@/components/submit-button';
 import { PhotoUploadField } from '@/components/photo-upload-field';
 import { OrientationToggle } from '@/components/orientation-toggle';
+import { photoSrc } from '@/lib/photo-src';
 
 const PUBLIC_SITE_URL = process.env.PUBLIC_SITE_URL || 'https://woodinh-website.vercel.app';
 const FORM_ID = 'project-details';
@@ -105,7 +106,7 @@ export default async function ProjectEditorPage({ params }: { params: Promise<{ 
         <div className="flex flex-col gap-6">
           <div>
             <p className="text-[11px] font-medium tracking-[0.1em] uppercase text-sawdust mb-2">Lead photo — 16:9</p>
-            <PhotoUploadField action={boundSetLead} currentUrl={project.leadPhotoUrl} ratio="16/9" label="Drop photo" />
+            <PhotoUploadField action={boundSetLead} currentUrl={photoSrc(project.leadPhotoUrl)} ratio="16/9" label="Drop photo" />
             {project.leadPhotoUrl && (
               <OrientationToggle
                 defaultChecked={project.leadPhotoPortrait}
@@ -122,7 +123,7 @@ export default async function ProjectEditorPage({ params }: { params: Promise<{ 
                   <div className="relative w-full overflow-hidden rounded-md border border-ply-edge bg-oak" style={{ aspectRatio: '4 / 3' }}>
                     {/* Detail photos are plain <img> — no next/image needed for a small admin grid. */}
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={photo.url} alt="" className="absolute inset-0 w-full h-full object-cover" />
+                    <img src={photoSrc(photo.url) ?? ''} alt="" className="absolute inset-0 w-full h-full object-cover" />
                   </div>
                   <form action={async () => { 'use server'; await removeDetailPhoto(photo.id, id); }} className="absolute top-1.5 right-1.5">
                     <IconSubmitButton className="inline-flex items-center justify-center w-6 h-6 rounded bg-oiled/70 text-sapwood text-[13px] leading-none transition-colors hover:bg-scorch disabled:cursor-progress" aria-label="Remove photo">×</IconSubmitButton>

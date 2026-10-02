@@ -32,7 +32,9 @@ export function PhotoUploadField({
         style={{ aspectRatio: ratio.replace('/', ' / ') }}
       >
         {currentUrl ? (
-          <Image src={currentUrl} alt={label} fill className="object-cover" sizes="400px" />
+          // Only Blob URLs are allowed through the image optimiser (next.config.ts); anything
+          // else — the original photos served by the public site — is shown as-is.
+          <Image src={currentUrl} alt={label} fill className="object-cover" sizes="400px" unoptimized={!currentUrl.includes('.public.blob.vercel-storage.com')} />
         ) : (
           <span className="absolute inset-0 flex items-center justify-center text-[11px] font-medium tracking-[0.1em] uppercase text-sawdust text-center px-3">
             {label}

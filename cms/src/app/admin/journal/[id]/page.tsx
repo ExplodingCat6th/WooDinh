@@ -7,6 +7,7 @@ import { Field, Input, Textarea, LinkButton } from '@/components/ui';
 import { SubmitButton, SaveScope, ScopedForm } from '@/components/submit-button';
 import { PhotoUploadField } from '@/components/photo-upload-field';
 import { OrientationToggle } from '@/components/orientation-toggle';
+import { photoSrc } from '@/lib/photo-src';
 
 const PUBLIC_SITE_URL = process.env.PUBLIC_SITE_URL || 'https://woodinh-website.vercel.app';
 const FORM_ID = 'post-details';
@@ -76,7 +77,7 @@ export default async function PostEditorPage({ params }: { params: Promise<{ id:
         <div className="flex flex-col gap-6">
           <div>
             <p className="text-[11px] font-medium tracking-[0.1em] uppercase text-sawdust mb-2">Photo — 16:9</p>
-            <PhotoUploadField action={boundSetPhoto} currentUrl={post.photoUrl} ratio="16/9" label="Drop photo" />
+            <PhotoUploadField action={boundSetPhoto} currentUrl={photoSrc(post.photoUrl)} ratio="16/9" label="Drop photo" />
             {post.photoUrl && (
               <OrientationToggle
                 defaultChecked={post.photoPortrait}
