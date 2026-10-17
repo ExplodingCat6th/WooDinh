@@ -62,7 +62,7 @@ const ctaBand = (prefix, text, button, href = 'contact.html') => `
 const header = (pageId, prefix, section = false) => `
 <header class="site-header">
   <div class="wrap header-inner">
-    <a class="wordmark" href="${prefix}index.html" aria-label="${esc(site.name)} — home">${esc(site.wordmark)}<span aria-hidden="true">.</span></a>
+    <a class="wordmark" href="${prefix}index.html" aria-label="${esc(site.name)} — home"><img class="wordmark__logo" src="${prefix}assets/img/logo.png" alt="" width="36" height="36">${esc(site.wordmark)}<span aria-hidden="true">.</span></a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span>Menu</span></button>
     <nav class="site-nav" id="site-nav" aria-label="Primary">
       <ul>
@@ -76,7 +76,7 @@ const footer = prefix => `
 <footer class="site-footer">
   <div class="wrap footer-inner">
     <div class="footer-brand">
-      <a class="wordmark" href="${prefix}index.html" aria-label="${esc(site.name)} — home">${esc(site.wordmark)}<span aria-hidden="true">.</span></a>
+      <a class="wordmark" href="${prefix}index.html" aria-label="${esc(site.name)} — home"><img class="wordmark__logo" src="${prefix}assets/img/logo.png" alt="" width="28" height="28">${esc(site.wordmark)}<span aria-hidden="true">.</span></a>
       <p class="meta">${esc(site.location)} · © ${new Date().getFullYear()} ${esc(site.name)}</p>
     </div>
     <nav class="footer-nav" aria-label="Footer">
@@ -96,7 +96,7 @@ const page = ({ id, prefix = '', title, description, body, after = '', section =
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 <meta name="theme-color" content="#FBF8F2">
-<link rel="icon" href="${prefix}assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="${prefix}assets/favicon.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Public+Sans:wght@400;500&display=swap">
@@ -382,8 +382,6 @@ mkdirSync(join(OUT, 'work'), { recursive: true });
 mkdirSync(join(OUT, 'journal'), { recursive: true });
 mkdirSync(join(OUT, 'assets'), { recursive: true });
 for (const [path, html] of Object.entries(files)) writeFileSync(join(OUT, path), html);
-writeFileSync(join(OUT, 'assets/favicon.svg'),
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" fill="#F4EFE6"/><circle cx="16" cy="16" r="6" fill="#A24E30"/></svg>\n');
 console.log(`Wrote ${Object.keys(files).length} pages to ${OUT}`);
 
 }

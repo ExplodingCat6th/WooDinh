@@ -40,6 +40,9 @@ a,button,.btn,.chip{transition:color 140ms ease-out,background-color 140ms ease-
 .site-header{border-bottom:1px solid var(--border-hairline);background:var(--surface-page)}
 .header-inner{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;padding-block:24px}
 .wordmark{display:inline-block;padding-block:10px;margin-block:-10px;font:600 23px/1 var(--font-display);color:var(--text-body);text-decoration:none;letter-spacing:-.02em}
+.wordmark{display:inline-flex;align-items:center;gap:10px}
+.wordmark__logo{width:36px;height:36px;display:block}
+.footer-brand .wordmark__logo{width:28px;height:28px}
 .wordmark:hover{color:var(--text-body)}
 .wordmark span{color:var(--color-primary)}
 .site-nav ul{display:flex;flex-wrap:wrap;gap:8px 24px}
