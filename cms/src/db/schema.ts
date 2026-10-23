@@ -70,6 +70,15 @@ export const settings = pgTable('settings', {
   enquiriesEmailedTo: text('enquiries_emailed_to').notNull(), // where new enquiries are emailed; '' turns the emails off
 });
 
+// The fixed photo slots on Home and About (hero, workshop, portrait, toolbox, dovetails) —
+// one row per slot, absent until John uploads. Slot names live in lib/site-photos.ts and are
+// matched by name in build/build.mjs.
+export const sitePhotos = pgTable('site_photos', {
+  slot: text('slot').primaryKey(),
+  url: text('url').notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
 export const sessions = pgTable('sessions', {
   id: uuid('id').primaryKey().defaultRandom(),
   tokenHash: text('token_hash').notNull().unique(),

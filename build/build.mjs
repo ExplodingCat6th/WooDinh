@@ -12,7 +12,7 @@ const OUT = join(dirname(fileURLToPath(import.meta.url)), '..', 'site');
 
 async function main() {
 
-const { projects, posts, settings } = await fetchCmsContent();
+const { projects, posts, settings, sitePhotos } = await fetchCmsContent();
 const site = { ...staticSite, ...settings };
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -127,7 +127,7 @@ const home = () => {
     title: `${site.name} — bespoke timber furniture, ${site.location}`,
     description: c.description,
     body: `
-<div data-fade>${photo({ label: 'Hero photo — 16:9', alt: 'Hero photo of a recent commission', cls: 'photo--bleed hero-photo' })}</div>
+<div data-fade>${photo({ label: 'Hero photo — 16:9', alt: 'Hero photo of a recent commission', src: sitePhotos.hero, cls: 'photo--bleed hero-photo' })}</div>
 <section class="wrap hero-copy" aria-labelledby="hero-h">
   <div class="hero-copy__col">
     <h1 class="h-hero" id="hero-h">${esc(c.headline)}</h1>
@@ -172,18 +172,18 @@ const about = () => {
   </div>
 </section>
 <section class="wrap section section--tight">
-  ${photo({ label: 'Workshop photo — full width', alt: 'The Bellingen workshop bench', cls: 'about-photo' })}
+  ${photo({ label: 'Workshop photo — full width', alt: 'The Bellingen workshop bench', src: sitePhotos.workshop, cls: 'about-photo' })}
 </section>
 <section class="wrap section" aria-labelledby="founder-h">
   <h2 class="h-section rule about-heading" id="founder-h">${esc(c.founder.heading)}</h2>
   <div class="prose about-body">${c.founder.before.map(t => `<p>${esc(t)}</p>`).join('')}</div>
   <div class="grid-2">
-    ${c.founder.photos.map(ph => photo(ph)).join('\n    ')}
+    ${c.founder.photos.map(ph => photo({ ...ph, src: sitePhotos[ph.slot] })).join('\n    ')}
   </div>
   <div class="prose about-body">${c.founder.after.map(t => `<p>${esc(t)}</p>`).join('')}</div>
 </section>
 <section class="wrap section section--tight">
-  ${photo({ label: 'Portrait of John', alt: 'Portrait of John Dinh at work', cls: 'about-portrait' })}
+  ${photo({ label: 'Portrait of John', alt: 'Portrait of John Dinh at work', src: sitePhotos.portrait, cls: 'about-portrait' })}
 </section>
 <section class="wrap section" aria-labelledby="method-h">
   <div class="narrow">

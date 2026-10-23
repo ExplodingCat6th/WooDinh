@@ -17,11 +17,12 @@ export async function fetchCmsContent() {
   }
   const sql = neon(process.env.DATABASE_URL);
 
-  const [projectRows, photoRows, postRows, settingsRows] = await Promise.all([
+  const [projectRows, photoRows, postRows, settingsRows, sitePhotoRows] = await Promise.all([
     sql`SELECT * FROM projects WHERE status = 'published' ORDER BY era, position`,
     sql`SELECT * FROM project_photos ORDER BY position`,
     sql`SELECT * FROM posts WHERE published = true ORDER BY date DESC`,
     sql`SELECT * FROM settings WHERE id = 'main' LIMIT 1`,
+    sql`SELECT slot, url FROM site_photos`,
   ]);
 
   const photosByProject = new Map();
@@ -69,5 +70,8 @@ export async function fetchCmsContent() {
     enquiryEndpoint: process.env.CMS_URL ? `${process.env.CMS_URL}/api/enquiries` : '',
   };
 
-  return { projects, posts, settings };
+  // slot -> Blob URL for the Home/About photo spots; a slot with no row keeps its placeholder.
+  const sitePhotos = Object.fromEntries(sitePhotoRows.map(r => [r.slot, r.url]));
+
+  return { projects, posts, settings, sitePhotos };
 }

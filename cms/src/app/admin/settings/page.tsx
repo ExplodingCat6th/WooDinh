@@ -1,11 +1,17 @@
 import { getSettings } from '@/lib/auth';
-import { updateSettings, signOutEverywhereAction } from './actions';
+import { updateSettings, signOutEverywhereAction, setSitePhoto, removeSitePhoto } from './actions';
 import { Field, Input } from '@/components/ui';
 import { SubmitButton } from '@/components/submit-button';
+import { PhotoUploadField } from '@/components/photo-upload-field';
+import { getDb } from '@/db';
+import { sitePhotos } from '@/db/schema';
+import { SITE_PHOTO_SLOTS } from '@/lib/site-photos';
 
 export default async function SettingsPage() {
   const s = await getSettings();
   if (!s) return <div className="p-10">Settings row is missing — run the seed script.</div>;
+  const photoRows = await getDb().select().from(sitePhotos);
+  const photoBySlot = new Map(photoRows.map(r => [r.slot, r.url]));
 
   return (
     <div className="p-10 max-w-[640px]">
@@ -62,6 +68,29 @@ export default async function SettingsPage() {
       <form action={signOutEverywhereAction} className="mt-4">
         <SubmitButton variant="ghost" pendingLabel="Signing out…">Sign out everywhere</SubmitButton>
       </form>
+
+      <section className="mt-10 pt-8 border-t border-ply-edge">
+        <h2 className="text-[11px] font-medium tracking-[0.1em] uppercase text-sawdust mb-2">Home and About photos</h2>
+        <p className="text-[13px] text-sawdust leading-relaxed mb-6">
+          Until a photo is added, its spot on the public site shows a grey placeholder. Choosing a photo uploads it and updates the site.
+        </p>
+        <div className="grid grid-cols-2 gap-6">
+          {SITE_PHOTO_SLOTS.map(({ slot, label, ratio }) => {
+            const url = photoBySlot.get(slot);
+            return (
+              <div key={slot}>
+                <p className="text-[11px] font-medium tracking-[0.1em] uppercase text-sawdust mb-2">{label}</p>
+                <PhotoUploadField action={setSitePhoto.bind(null, slot)} currentUrl={url} ratio={ratio} label="Drop photo" />
+                {url && (
+                  <form action={removeSitePhoto.bind(null, slot)} className="mt-2">
+                    <SubmitButton variant="ghost" pendingLabel="Removing…">Remove</SubmitButton>
+                  </form>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </section>
 
       <section className="mt-10 pt-8 border-t border-ply-edge">
         <h2 className="text-[11px] font-medium tracking-[0.1em] uppercase text-sawdust mb-2">Home and About wording</h2>

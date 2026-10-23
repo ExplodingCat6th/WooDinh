@@ -56,10 +56,10 @@ export const copy = {
         'This was an impossible battle and led to my departure from the industry and drove me to commence my long-standing desire: to take up woodworking in some form. Thanks to free TAFE in Victoria, I had that chance with the Cert II in Cabinet Making and Timber Technology. The first day that I picked up the tools, I fell in love with the field that I had been long waiting to enter.',
         'I have had many experiences during TAFE but my biggest takeaway was this, rushing or even just trying to force speed into my work was a great way to destroy the quality of the work. My very first toolbox is a testament to this. In this project, there are 8 dovetail joints, with a clear delineation in quality of them. Where I have rushed, you can easily see gaps and mistakes. Where I haven’t rushed, the quality of the joints is vastly superior (albeit not bad for a first time).',
       ],
-      // Placeholders until John sends the toolbox photos his copy asks for at this point.
+      // Placeholders until John uploads these in the CMS (Settings → Home and About photos); `slot` names the upload.
       photos: [
-        { label: 'Toolbox photo', alt: 'John’s first toolbox' },
-        { label: 'Dovetail joints — comparison', alt: 'Rushed and unrushed dovetail joints on the toolbox, side by side' },
+        { slot: 'toolbox', label: 'Toolbox photo', alt: 'John’s first toolbox' },
+        { slot: 'dovetails', label: 'Dovetail joints — comparison', alt: 'Rushed and unrushed dovetail joints on the toolbox, side by side' },
       ],
       after: [
         'Since then I have made it my guiding principle to never rush anything I do. As Winston from John Wick says, “How you do anything is how you do everything”',
