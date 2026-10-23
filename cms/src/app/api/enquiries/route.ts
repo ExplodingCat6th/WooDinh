@@ -3,6 +3,7 @@
 // woodinh-website domain, so it needs its own CORS headers (the rest of this app doesn't).
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
+import { and, count, eq, gt } from 'drizzle-orm';
 import { getDb } from '@/db';
 import { enquiries } from '@/db/schema';
 import { getSettings } from '@/lib/auth';
@@ -14,7 +15,14 @@ const Body = z.object({
   name: z.string().trim().min(1).max(200),
   email: z.string().trim().email().max(320),
   message: z.string().trim().min(1).max(5000),
+  hp_field: z.string().optional(), // honeypot: real visitors never see it, so never fill it
 });
+
+// The endpoint is public and every accepted enquiry writes a row and sends an email, so cap
+// the damage a script can do. Counted from the table itself — no extra infrastructure.
+const WINDOW_MS = 60 * 60 * 1000;
+const MAX_PER_EMAIL = 3;
+const MAX_TOTAL = 30;
 
 function withCors(response: NextResponse) {
   response.headers.set('Access-Control-Allow-Origin', ALLOWED_ORIGIN);
@@ -28,20 +36,41 @@ export async function OPTIONS() {
 }
 
 export async function POST(request: NextRequest) {
+  // Browsers always send Origin on a cross-origin POST; reject ones from any other site.
+  // (Non-browser clients can omit it, which is what the rate limit below is for.)
+  const origin = request.headers.get('origin');
+  if (origin && origin !== ALLOWED_ORIGIN) {
+    return withCors(NextResponse.json({ error: 'Forbidden.' }, { status: 403 }));
+  }
+
   const json = await request.json().catch(() => null);
   const parsed = Body.safeParse(json);
   if (!parsed.success) {
     return withCors(NextResponse.json({ error: 'Invalid enquiry.' }, { status: 400 }));
   }
 
+  const { hp_field, ...enquiry } = parsed.data;
+  // Bots get the same fake success as the client-side honeypot gives them.
+  if (hp_field) return withCors(NextResponse.json({ ok: true }));
+
   const db = getDb();
-  await db.insert(enquiries).values(parsed.data);
+  const since = new Date(Date.now() - WINDOW_MS);
+  const [[{ total }], [{ fromEmail }]] = await Promise.all([
+    db.select({ total: count() }).from(enquiries).where(gt(enquiries.receivedAt, since)),
+    db.select({ fromEmail: count() }).from(enquiries)
+      .where(and(gt(enquiries.receivedAt, since), eq(enquiries.email, enquiry.email.toLowerCase()))),
+  ]);
+  if (total >= MAX_TOTAL || fromEmail >= MAX_PER_EMAIL) {
+    return withCors(NextResponse.json({ error: 'Too many enquiries. Please try again later.' }, { status: 429 }));
+  }
+
+  await db.insert(enquiries).values({ ...enquiry, email: enquiry.email.toLowerCase() });
 
   // The saved row is the record; the email is only a notification, so a mail failure must
   // not turn a stored enquiry into an error for the person who sent it.
   try {
     const settings = await getSettings();
-    if (settings?.enquiriesEmailedTo) await sendEnquiryEmail(settings.enquiriesEmailedTo, parsed.data);
+    if (settings?.enquiriesEmailedTo) await sendEnquiryEmail(settings.enquiriesEmailedTo, enquiry);
   } catch (err) {
     console.error('[email] enquiry saved but the notification email failed:', err);
   }
