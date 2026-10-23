@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://www.woodinh-craftsmen.com.au/sitemap.xml

@@ -14,11 +14,32 @@ async function main() {
 
 const { projects, posts, settings, sitePhotos } = await fetchCmsContent();
 const site = { ...staticSite, ...settings };
+const SITE_URL = (process.env.SITE_URL || site.url).replace(/\/$/, '');
+const absUrl = path => `${SITE_URL}/${path.replace(/^index\.html$/, '')}`;
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 // A CMS-uploaded photo is an absolute Vercel Blob URL; a hand-authored one is a path
 // relative to site/ that still needs the page's own '' / '../' prefix.
 const resolveSrc = (src, prefix) => (src && /^https?:\/\//.test(src) ? src : src && prefix + src);
+// Image for link previews (og:image): the hero photo if John has uploaded one, else the first
+// project photo. Must be absolute; a hand-authored relative path is served from the site root.
+const shareImage = (() => {
+  const src = sitePhotos.hero || projects.find(p => p.photo)?.photo;
+  return src && (/^https?:\/\//.test(src) ? src : `${SITE_URL}/${src.replace(/^\//, '')}`);
+})();
+// "Bellingen NSW" -> locality + region for the LocalBusiness data; anything else stays whole.
+const [, locality = site.location, region] = /^(.*?)\s+(NSW|VIC|QLD|SA|WA|TAS|NT|ACT)$/.exec(site.location) ?? [];
+const localBusiness = {
+  '@context': 'https://schema.org',
+  '@type': 'LocalBusiness',
+  name: site.name,
+  url: SITE_URL + '/',
+  description: copy.home.description,
+  image: shareImage,
+  founder: { '@type': 'Person', name: 'John Dinh' },
+  address: { '@type': 'PostalAddress', addressLocality: locality, ...(region && { addressRegion: region }), addressCountry: 'AU' },
+  ...(site.instagram && { sameAs: [site.instagram] }),
+};
 const projectHref = (p, prefix) => `${prefix}work/${p.slug}.html`;
 const postHref = (post, prefix) => `${prefix}journal/${post.slug}.html`;
 // Dates are authored as plain yyyy-mm-dd; pin them to UTC so the build machine's timezone cannot shift them a day.
@@ -26,10 +47,11 @@ const longDate = iso => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-AU',
 
 /* ---------- Shared pieces ---------- */
 
-const photo = ({ label, alt, ratio, src, cls = '', hint = '', tag = 'div', portrait = false }) => {
+// `eager` is for the photo at the top of a page: it is what the visitor waits for, so don't lazy-load it.
+const photo = ({ label, alt, ratio, src, cls = '', hint = '', tag = 'div', portrait = false, eager = false }) => {
   const style = ratio ? ` style="--ratio:${ratio}"` : '';
   const inner = src
-    ? `<img src="${esc(src)}" alt="${esc(alt || label)}" loading="lazy">`
+    ? `<img src="${esc(src)}" alt="${esc(alt || label)}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'}>`
     : `<span class="photo__ph" role="img" aria-label="${esc(alt || label)}">${esc(label)}</span>`;
   // Upright photos in a landscape box crop from the top, so the piece itself survives the crop.
   const classes = ['photo', portrait && src ? 'photo--from-portrait' : '', cls].filter(Boolean).join(' ');
@@ -88,7 +110,7 @@ const footer = prefix => `
   </div>
 </footer>`;
 
-const page = ({ id, prefix = '', title, description, body, after = '', section = false }) => `<!doctype html>
+const page = ({ id, prefix = '', path, title, description, body, after = '', section = false, type = 'website', jsonLd }) => `<!doctype html>
 <html lang="en-AU">
 <head>
 <meta charset="utf-8">
@@ -96,10 +118,18 @@ const page = ({ id, prefix = '', title, description, body, after = '', section =
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 <meta name="theme-color" content="#FBF8F2">
-<link rel="icon" href="${prefix}assets/favicon.png" type="image/png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Public+Sans:wght@400;500&display=swap">
+<link rel="canonical" href="${esc(absUrl(path))}">
+<meta property="og:site_name" content="${esc(site.name)}">
+<meta property="og:locale" content="en_AU">
+<meta property="og:type" content="${type}">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(description)}">
+<meta property="og:url" content="${esc(absUrl(path))}">
+${shareImage ? `<meta property="og:image" content="${esc(shareImage)}">\n<meta name="twitter:image" content="${esc(shareImage)}">\n` : ''}<meta name="twitter:card" content="${shareImage ? 'summary_large_image' : 'summary'}">
+${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>\n` : ''}<link rel="icon" href="${prefix}assets/favicon.png" type="image/png">
+<link rel="preload" href="${prefix}assets/fonts/fraunces-latin-1.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${prefix}assets/fonts/public-sans-latin-3.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="${prefix}assets/css/fonts.css">
 <link rel="stylesheet" href="${prefix}assets/css/tokens.css">
 <link rel="stylesheet" href="${prefix}assets/css/site.css">
 <script>document.documentElement.classList.add('js')</script>
@@ -123,11 +153,11 @@ const home = () => {
   const c = copy.home;
   const featured = projects.filter(p => p.featured);
   return page({
-    id: 'home',
+    id: 'home', path: 'index.html', jsonLd: localBusiness,
     title: `${site.name} — bespoke timber furniture, ${site.location}`,
     description: c.description,
     body: `
-<div data-fade>${photo({ label: 'Hero photo — 16:9', alt: 'Hero photo of a recent commission', src: sitePhotos.hero, cls: 'photo--bleed hero-photo' })}</div>
+<div data-fade>${photo({ label: 'Hero photo — 16:9', alt: 'Hero photo of a recent commission', src: sitePhotos.hero, cls: 'photo--bleed hero-photo', eager: true })}</div>
 <section class="wrap hero-copy" aria-labelledby="hero-h">
   <div class="hero-copy__col">
     <h1 class="h-hero" id="hero-h">${esc(c.headline)}</h1>
@@ -154,7 +184,7 @@ const home = () => {
 const about = () => {
   const c = copy.about;
   return page({
-    id: 'about',
+    id: 'about', path: 'about.html',
     title: `About — ${site.name}`,
     description: c.description,
     body: `
@@ -210,7 +240,7 @@ const pastWorks = () => {
   </section>`;
   }).join('\n');
   return page({
-    id: 'past-works',
+    id: 'past-works', path: 'past-works.html',
     title: `Past Works — ${site.name}`,
     description: copy.pastWorks.description,
     body: `
@@ -225,7 +255,7 @@ const pastWorks = () => {
 const contact = () => {
   const c = copy.contact;
   return page({
-    id: 'contact',
+    id: 'contact', path: 'contact.html',
     title: `Get in Touch — ${site.name}`,
     description: c.description,
     body: `
@@ -279,10 +309,10 @@ const projectPage = p => {
   const summary = p.description || specLine;
   const lead = photo({
     label: p.portrait ? 'Lead photo — 3:4' : 'Lead photo — 16:9', alt: `${p.title} — lead photo`, src: resolveSrc(p.photo, prefix),
-    hint: '<span class="photo-button__hint" aria-hidden="true">Enlarge</span>', tag: 'span', portrait: p.portrait,
+    hint: '<span class="photo-button__hint" aria-hidden="true">Enlarge</span>', tag: 'span', portrait: p.portrait, eager: true,
   });
   return page({
-    id: 'past-works', prefix,
+    id: 'past-works', prefix, path: `work/${p.slug}.html`,
     title: `${p.title} — ${site.name}`,
     description: `${specLine} Made by WooDinh Craftsmen, ${site.location}.`,
     body: `
@@ -329,7 +359,7 @@ const journal = () => {
       </div>
     </li>`).join('\n');
   return page({
-    id: 'journal',
+    id: 'journal', path: 'journal.html',
     title: `Journal — ${site.name}`,
     description: c.description,
     body: `
@@ -346,7 +376,7 @@ const journal = () => {
 const postPage = post => {
   const prefix = '../';
   return page({
-    id: 'journal', prefix,
+    id: 'journal', prefix, path: `journal/${post.slug}.html`, type: 'article',
     title: `${post.title} — ${site.name}`,
     description: post.standfirst || `A note from the WooDinh Craftsmen workshop, ${site.location}.`,
     body: `
@@ -382,7 +412,15 @@ mkdirSync(join(OUT, 'work'), { recursive: true });
 mkdirSync(join(OUT, 'journal'), { recursive: true });
 mkdirSync(join(OUT, 'assets'), { recursive: true });
 for (const [path, html] of Object.entries(files)) writeFileSync(join(OUT, path), html);
-console.log(`Wrote ${Object.keys(files).length} pages to ${OUT}`);
+
+// Crawler files. Every generated page is public, so the sitemap is just the file list.
+writeFileSync(join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${Object.keys(files).map(path => `  <url><loc>${esc(absUrl(path))}</loc></url>`).join('\n')}
+</urlset>
+`);
+writeFileSync(join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`);
+console.log(`Wrote ${Object.keys(files).length} pages (plus sitemap.xml, robots.txt) to ${OUT}`);
 
 }
 

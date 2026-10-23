@@ -11,6 +11,7 @@
 export const site = {
   name: 'WooDinh Craftsmen',
   wordmark: 'WooDinh',
+  url: 'https://www.woodinh-craftsmen.com.au', // canonical origin: canonical links, sitemap, share tags (apex redirects here)
 };
 
 export const nav = [
