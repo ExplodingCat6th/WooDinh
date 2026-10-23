@@ -9,7 +9,18 @@ import { enquiries } from '@/db/schema';
 import { getSettings } from '@/lib/auth';
 import { sendEnquiryEmail } from '@/lib/email';
 
-const ALLOWED_ORIGIN = process.env.PUBLIC_SITE_URL || 'https://woodinh-website.vercel.app';
+// Origins the contact form may post from: the live domain (apex redirects to www, but both
+// are listed in case that changes), the Vercel address, and PUBLIC_SITE_URL if it is set.
+const ALLOWED_ORIGINS = new Set(
+  [
+    'https://www.woodinh-craftsmen.com.au',
+    'https://woodinh-craftsmen.com.au',
+    'https://woodinh-website.vercel.app',
+    process.env.PUBLIC_SITE_URL,
+  ]
+    .filter((o): o is string => Boolean(o))
+    .map(o => o.replace(/\/+$/, '')),
+);
 
 const Body = z.object({
   name: z.string().trim().min(1).max(200),
@@ -24,34 +35,38 @@ const WINDOW_MS = 60 * 60 * 1000;
 const MAX_PER_EMAIL = 3;
 const MAX_TOTAL = 30;
 
-function withCors(response: NextResponse) {
-  response.headers.set('Access-Control-Allow-Origin', ALLOWED_ORIGIN);
+// The browser only accepts a single allowed origin per response, so echo back the caller's
+// when it is on the list (and say the answer varies by it, for caches).
+function withCors(request: NextRequest, response: NextResponse) {
+  const origin = request.headers.get('origin');
+  if (origin && ALLOWED_ORIGINS.has(origin)) response.headers.set('Access-Control-Allow-Origin', origin);
+  response.headers.append('Vary', 'Origin');
   response.headers.set('Access-Control-Allow-Methods', 'POST, OPTIONS');
   response.headers.set('Access-Control-Allow-Headers', 'Content-Type');
   return response;
 }
 
-export async function OPTIONS() {
-  return withCors(new NextResponse(null, { status: 204 }));
+export async function OPTIONS(request: NextRequest) {
+  return withCors(request, new NextResponse(null, { status: 204 }));
 }
 
 export async function POST(request: NextRequest) {
   // Browsers always send Origin on a cross-origin POST; reject ones from any other site.
   // (Non-browser clients can omit it, which is what the rate limit below is for.)
   const origin = request.headers.get('origin');
-  if (origin && origin !== ALLOWED_ORIGIN) {
-    return withCors(NextResponse.json({ error: 'Forbidden.' }, { status: 403 }));
+  if (origin && !ALLOWED_ORIGINS.has(origin)) {
+    return withCors(request, NextResponse.json({ error: 'Forbidden.' }, { status: 403 }));
   }
 
   const json = await request.json().catch(() => null);
   const parsed = Body.safeParse(json);
   if (!parsed.success) {
-    return withCors(NextResponse.json({ error: 'Invalid enquiry.' }, { status: 400 }));
+    return withCors(request, NextResponse.json({ error: 'Invalid enquiry.' }, { status: 400 }));
   }
 
   const { hp_field, ...enquiry } = parsed.data;
   // Bots get the same fake success as the client-side honeypot gives them.
-  if (hp_field) return withCors(NextResponse.json({ ok: true }));
+  if (hp_field) return withCors(request, NextResponse.json({ ok: true }));
 
   const db = getDb();
   const since = new Date(Date.now() - WINDOW_MS);
@@ -61,7 +76,7 @@ export async function POST(request: NextRequest) {
       .where(and(gt(enquiries.receivedAt, since), eq(enquiries.email, enquiry.email.toLowerCase()))),
   ]);
   if (total >= MAX_TOTAL || fromEmail >= MAX_PER_EMAIL) {
-    return withCors(NextResponse.json({ error: 'Too many enquiries. Please try again later.' }, { status: 429 }));
+    return withCors(request, NextResponse.json({ error: 'Too many enquiries. Please try again later.' }, { status: 429 }));
   }
 
   await db.insert(enquiries).values({ ...enquiry, email: enquiry.email.toLowerCase() });
@@ -75,5 +90,5 @@ export async function POST(request: NextRequest) {
     console.error('[email] enquiry saved but the notification email failed:', err);
   }
 
-  return withCors(NextResponse.json({ ok: true }));
+  return withCors(request, NextResponse.json({ ok: true }));
 }
