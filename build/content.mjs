@@ -29,7 +29,7 @@ export const eras = [
 
 export const copy = {
   home: {
-    description: 'WooDinh Craftsmen — bespoke hand-jointed timber furniture and joinery, made to commission by John Dinh in Bellingen, NSW.',
+    description: 'WooDinh Craftsmen — bespoke hand-jointed timber furniture and joinery, made to commission by John Dinh in Donvale, VIC.',
     headline: 'Hand made furniture and homewares with unparalleled quality',
     lead: 'We prioritise hand made joints and subscribe to the Japanese philosophy of quality and perfection first.',
     body: [
@@ -38,7 +38,7 @@ export const copy = {
     cta: 'Enquire about a commission',
   },
   about: {
-    description: 'About John Dinh and WooDinh Craftsmen: method and hand-cut joinery for bespoke timber furniture made in Bellingen, NSW.',
+    description: 'About John Dinh and WooDinh Craftsmen: method and hand-cut joinery for bespoke timber furniture made in Donvale, VIC.',
     intro: 'WooDinh Craftsmen is a specialist manufacturer of bespoke furniture and homewares including stools, benches, book stands, cutlery holders and more.',
     company: [
       'This company was founded with the Japanese philosophy of “Quality First”. We prioritise quality over delivery turnaround times and strongly believe that rushing projects from start to finish is a quick and easy method to wasting both time and money.',
@@ -78,10 +78,10 @@ export const copy = {
     },
   },
   pastWorks: {
-    description: 'Past works by WooDinh Craftsmen: hand-jointed timber furniture made in Bellingen, NSW, from 2018 to now.',
+    description: 'Past works by WooDinh Craftsmen: hand-jointed timber furniture made in Donvale, VIC, from 2018 to now.',
   },
   journal: {
-    description: 'Notes from the WooDinh Craftsmen workshop in Bellingen, NSW — joinery, timber and work in progress.',
+    description: 'Notes from the WooDinh Craftsmen workshop in Donvale, VIC — joinery, timber and work in progress.',
     intro: 'Notes from the bench — joinery, timber, and pieces as they are being made.', // DRAFT
     empty: 'The first notes from the workshop are being written. Check back shortly.', // shown only when no post is published
   },

@@ -1,7 +1,8 @@
 // Pulls CMS-owned content (projects, journal posts, settings) from the database at build
 // time. Requires DATABASE_URL in the environment — set this in the woodinh-website Vercel
 // project's env vars (same value as the woodinh-cms project's), or export it locally before
-// running `npm run build` / `npm run publish-site`.
+// running `npm run build:local`. (The live site is built by Vercel on every push to main
+// and on every CMS save, so there is no manual publish step.)
 //
 // A photo URL from the CMS is an absolute Vercel Blob URL (https://…) and is used as-is; the
 // two original hand-authored projects still point at relative site/assets/img/*.jpg paths,

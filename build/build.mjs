@@ -27,7 +27,7 @@ const shareImage = (() => {
   const src = sitePhotos.hero || projects.find(p => p.photo)?.photo;
   return src && (/^https?:\/\//.test(src) ? src : `${SITE_URL}/${src.replace(/^\//, '')}`);
 })();
-// "Bellingen NSW" -> locality + region for the LocalBusiness data; anything else stays whole.
+// "Donvale VIC" -> locality + region for the LocalBusiness data; anything else stays whole.
 const [, locality = site.location, region] = /^(.*?)\s+(NSW|VIC|QLD|SA|WA|TAS|NT|ACT)$/.exec(site.location) ?? [];
 const localBusiness = {
   '@context': 'https://schema.org',
@@ -202,7 +202,7 @@ const about = () => {
   </div>
 </section>
 <section class="wrap section section--tight">
-  ${photo({ label: 'Workshop photo — full width', alt: 'The Bellingen workshop bench', src: sitePhotos.workshop, cls: 'about-photo' })}
+  ${photo({ label: 'Workshop photo — full width', alt: 'The Donvale workshop bench', src: sitePhotos.workshop, cls: 'about-photo' })}
 </section>
 <section class="wrap section" aria-labelledby="founder-h">
   <h2 class="h-section rule about-heading" id="founder-h">${esc(c.founder.heading)}</h2>

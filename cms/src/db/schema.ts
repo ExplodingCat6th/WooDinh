@@ -60,7 +60,7 @@ export const enquiries = pgTable('enquiries', {
 // the Settings screen from the wireframe.
 export const settings = pgTable('settings', {
   id: text('id').primaryKey().default('main'),
-  location: text('location').notNull().default('Bellingen NSW'),
+  location: text('location').notNull().default('Donvale VIC'),
   timelineNote: text('timeline_note').notNull().default('Hand-cut joints take longer. Every piece is quoted with its own timeline.'),
   timelineNoteShort: text('timeline_note_short').notNull().default('Set per piece — hand-cut joinery takes longer than machined.'),
   acceptingCommissions: boolean('accepting_commissions').notNull().default(true),

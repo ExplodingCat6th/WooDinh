@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: Heartwood
-description: Four-page site for WooDinh Craftsmen — John Dinh's bespoke timber joinery and furniture practice in Bellingen, NSW — built to be read closely by a prospective client and maintained by John himself.
+description: Four-page site for WooDinh Craftsmen — John Dinh's bespoke timber joinery and furniture practice in Donvale, VIC — built to be read closely by a prospective client and maintained by John himself.
 
 colors:
   primary: "#A24E30"
@@ -221,7 +221,7 @@ components:
 
 ## Overview
 
-WooDinh Craftsmen is John Dinh's bespoke timber joinery and furniture practice, run out of a workshop in Bellingen, NSW. The site is four pages — Home, About, Past Works, Contact — seen by a prospective client comparing makers before committing a hardwood budget to a piece that will sit in their home for decades, and occasionally by a craft-world visitor reading joint lines closely. Nobody here is scanning for the fastest exit; the site is read, not skimmed, and the photography is doing more of the argument than the copy is.
+WooDinh Craftsmen is John Dinh's bespoke timber joinery and furniture practice, run out of a workshop in Donvale, VIC. The site is four pages — Home, About, Past Works, Contact — seen by a prospective client comparing makers before committing a hardwood budget to a piece that will sit in their home for decades, and occasionally by a craft-world visitor reading joint lines closely. Nobody here is scanning for the fastest exit; the site is read, not skimmed, and the photography is doing more of the argument than the copy is.
 
 This file is a synthesis of three earlier wireframe directions, kept deliberately rather than blended into mush: the **palette, type pairing, and prose-first layout discipline are Heartwood's own** (Warm Analog — off-white paper stock, muted earth tones, a 68-character reading measure, nothing pure and nothing harsh); the **navigation structure and header treatment are inherited from the Structural Brutalist wireframe** (Home / About / Past Works / Contact, a text-only "MENU" toggle with no icon, a flush wordmark with an accent-colored mark); and the **project-title hover state and year-range era heading for Past Works borrow from the Luxury Minimal wireframe's plain-text, caption-driven portfolio list**. What did *not* survive the merge, on purpose: Structural Brutalist's zero-radius-everywhere and mitered tile corners (too hard-edged for a site whose whole pitch is warmth and patience), and Luxury Minimal's one-button-only rule (a real four-page site with filtering and a full enquiry form needs a slightly larger interactive vocabulary than a single-photograph gallery does — though still a small one: two button tiers, not three).
 
