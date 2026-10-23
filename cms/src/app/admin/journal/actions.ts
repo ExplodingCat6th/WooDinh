@@ -3,7 +3,8 @@
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { eq, desc } from 'drizzle-orm';
-import { put, del } from '@vercel/blob';
+import { del } from '@vercel/blob';
+import { uploadPhoto } from '@/lib/upload-photo';
 import { getDb } from '@/db';
 import { posts } from '@/db/schema';
 import { uniquePostSlug } from '@/lib/slug';
@@ -62,7 +63,7 @@ export async function setPostPhoto(id: string, formData: FormData) {
   const db = getDb();
   const [post] = await db.select({ photoUrl: posts.photoUrl }).from(posts).where(eq(posts.id, id)).limit(1);
 
-  const blob = await put(`posts/${id}/photo-${Date.now()}-${file.name}`, file, { access: 'public' });
+  const blob = await uploadPhoto(`posts/${id}/photo`, file);
   await db.update(posts).set({ photoUrl: blob.url, updatedAt: new Date() }).where(eq(posts.id, id));
   if (post?.photoUrl) await del(post.photoUrl).catch(() => {});
 

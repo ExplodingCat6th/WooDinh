@@ -3,7 +3,8 @@
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { eq, max, sql as rawSql, asc, desc } from 'drizzle-orm';
-import { put, del } from '@vercel/blob';
+import { del } from '@vercel/blob';
+import { uploadPhoto } from '@/lib/upload-photo';
 import { getDb } from '@/db';
 import { projects, projectPhotos } from '@/db/schema';
 import { uniqueProjectSlug } from '@/lib/slug';
@@ -92,7 +93,7 @@ export async function setLeadPhoto(id: string, formData: FormData) {
   const db = getDb();
   const [proj] = await db.select({ leadPhotoUrl: projects.leadPhotoUrl }).from(projects).where(eq(projects.id, id)).limit(1);
 
-  const blob = await put(`projects/${id}/lead-${Date.now()}-${file.name}`, file, { access: 'public' });
+  const blob = await uploadPhoto(`projects/${id}/lead`, file);
   await db.update(projects).set({ leadPhotoUrl: blob.url, updatedAt: new Date() }).where(eq(projects.id, id));
   if (proj?.leadPhotoUrl) await del(proj.leadPhotoUrl).catch(() => {});
 
@@ -114,7 +115,7 @@ export async function addDetailPhoto(id: string, formData: FormData) {
     .from(projectPhotos)
     .where(eq(projectPhotos.projectId, id));
 
-  const blob = await put(`projects/${id}/detail-${Date.now()}-${file.name}`, file, { access: 'public' });
+  const blob = await uploadPhoto(`projects/${id}/detail`, file);
   await db.insert(projectPhotos).values({ projectId: id, url: blob.url, position: (next ?? -1) + 1 });
   revalidatePath(`/admin/projects/${id}`);
 }

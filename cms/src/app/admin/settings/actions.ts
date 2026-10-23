@@ -4,7 +4,8 @@ import { eq } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 import { getDb } from '@/db';
 import { settings, sitePhotos } from '@/db/schema';
-import { put, del } from '@vercel/blob';
+import { del } from '@vercel/blob';
+import { uploadPhoto } from '@/lib/upload-photo';
 import { isSitePhotoSlot } from '@/lib/site-photos';
 import { signOutEverywhere as signOutEverywhereAuth } from '@/lib/auth';
 import { triggerPublish } from '@/lib/publish';
@@ -41,7 +42,7 @@ export async function setSitePhoto(slot: string, formData: FormData) {
   const db = getDb();
   const [existing] = await db.select().from(sitePhotos).where(eq(sitePhotos.slot, slot)).limit(1);
 
-  const blob = await put(`site/${slot}-${Date.now()}-${file.name}`, file, { access: 'public' });
+  const blob = await uploadPhoto(`site/${slot}`, file);
   await db
     .insert(sitePhotos)
     .values({ slot, url: blob.url })
