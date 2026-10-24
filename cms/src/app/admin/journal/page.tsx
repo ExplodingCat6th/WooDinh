@@ -2,8 +2,10 @@ import Link from 'next/link';
 import { createPost, listPostsForAdmin } from './actions';
 import { Badge } from '@/components/ui';
 import { SubmitButton } from '@/components/submit-button';
+import { requireSession } from '@/lib/auth';
 
 export default async function JournalPage() {
+  await requireSession();
   const rows = await listPostsForAdmin();
   const published = rows.filter(p => p.published).length;
 

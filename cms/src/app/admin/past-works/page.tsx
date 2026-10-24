@@ -2,8 +2,10 @@ import Link from 'next/link';
 import { createProject, listProjectsForAdmin, moveProject } from './actions';
 import { Badge } from '@/components/ui';
 import { SubmitButton, IconSubmitButton } from '@/components/submit-button';
+import { requireSession } from '@/lib/auth';
 
 export default async function PastWorksPage() {
+  await requireSession();
   const all = await listProjectsForAdmin();
   const published = all.filter(p => p.status === 'published').length;
   const drafts = all.length - published;

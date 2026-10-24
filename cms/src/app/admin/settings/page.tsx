@@ -1,9 +1,10 @@
-import { getSettings } from '@/lib/auth';
+import { getSettings, requireSession } from '@/lib/auth';
 import { updateSettings, signOutEverywhereAction } from './actions';
 import { Field, Input } from '@/components/ui';
 import { SubmitButton } from '@/components/submit-button';
 
 export default async function SettingsPage() {
+  await requireSession();
   const s = await getSettings();
   if (!s) return <div className="p-10">Settings row is missing — run the seed script.</div>;
 
@@ -32,7 +33,7 @@ export default async function SettingsPage() {
             Shows &ldquo;Currently accepting commissions&rdquo; on Contact when on, &ldquo;Not currently accepting commissions&rdquo; when off — the badge itself is never hidden, so it&apos;s never ambiguous.
           </p>
           <Field label="Instagram" htmlFor="instagram" hint="Full URL. Leave blank to hide the link.">
-            <Input id="instagram" name="instagram" defaultValue={s.instagram} placeholder="https://instagram.com/…" />
+            <Input id="instagram" name="instagram" type="url" pattern="https://.*" title="A full link starting with https://" defaultValue={s.instagram} placeholder="https://instagram.com/…" />
           </Field>
         </section>
 

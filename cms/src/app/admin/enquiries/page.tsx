@@ -3,6 +3,7 @@ import { getDb } from '@/db';
 import { enquiries } from '@/db/schema';
 import { setEnquiryState } from './actions';
 import { EnquiryStateSelect } from '@/components/enquiry-state-select';
+import { requireSession } from '@/lib/auth';
 
 function relativeReceived(date: Date) {
   const days = Math.floor((Date.now() - date.getTime()) / (1000 * 60 * 60 * 24));
@@ -14,6 +15,7 @@ function relativeReceived(date: Date) {
 }
 
 export default async function EnquiriesPage() {
+  await requireSession();
   const db = getDb();
   const rows = await db.select().from(enquiries).orderBy(desc(enquiries.receivedAt));
 

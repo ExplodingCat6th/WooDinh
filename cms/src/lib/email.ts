@@ -17,7 +17,7 @@ export async function sendEnquiryEmail(to: string, enquiry: { name: string; emai
   await transport.sendMail({
     from: `WooDinh website <${user}>`,
     to,
-    replyTo: `${enquiry.name.replace(/["<>\r\n]/g, '')} <${enquiry.email}>`,
+    replyTo: { name: enquiry.name.replace(/[\r\n]+/g, ' '), address: enquiry.email },
     subject: `New enquiry — ${enquiry.name.replace(/[\r\n]/g, ' ')}`,
     text: `${enquiry.name} <${enquiry.email}> wrote:\n\n${enquiry.message}\n\nReply to this email to answer them directly.`,
   });

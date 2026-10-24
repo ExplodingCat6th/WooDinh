@@ -10,6 +10,10 @@ import { redirect } from 'next/navigation';
 
 export async function updateSettings(formData: FormData) {
   await requireSession();
+  // Becomes a link on the public site, so refuse anything but an https:// address (the form's
+  // own check should already have stopped it; this is for a hand-made request).
+  const instagram = String(formData.get('instagram') ?? '').trim();
+  if (instagram && !/^https:\/\//i.test(instagram)) throw new Error('Instagram must be a full https:// link.');
   const db = getDb();
   await db
     .update(settings)
@@ -18,7 +22,7 @@ export async function updateSettings(formData: FormData) {
       timelineNote: String(formData.get('timelineNote') ?? '').trim(),
       timelineNoteShort: String(formData.get('timelineNoteShort') ?? '').trim(),
       acceptingCommissions: formData.get('acceptingCommissions') === 'on',
-      instagram: String(formData.get('instagram') ?? '').trim(),
+      instagram: instagram,
       signInEmail: String(formData.get('signInEmail') ?? '').trim().toLowerCase(),
       enquiriesEmailedTo: String(formData.get('enquiriesEmailedTo') ?? '').trim().toLowerCase(),
       signInEmailAlt: String(formData.get('signInEmailAlt') ?? '').trim().toLowerCase() || null,

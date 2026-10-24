@@ -9,10 +9,12 @@ import { PhotoUploadField } from '@/components/photo-upload-field';
 import { OrientationToggle } from '@/components/orientation-toggle';
 import { photoSrc } from '@/lib/photo-src';
 import { PUBLIC_SITE_URL } from '@/lib/site-url';
+import { requireSession } from '@/lib/auth';
 
 const FORM_ID = 'project-details';
 
 export default async function ProjectEditorPage({ params }: { params: Promise<{ id: string }> }) {
+  await requireSession();
   const { id } = await params;
   const db = getDb();
   const [project] = await db.select().from(projects).where(eq(projects.id, id)).limit(1);

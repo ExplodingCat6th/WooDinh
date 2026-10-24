@@ -8,12 +8,14 @@ import { saveWording, setSitePhoto, removeSitePhoto } from '@/app/admin/page-edi
 import { PAGES, type CopyField, type PageId } from '@/lib/site-copy';
 import { SITE_PHOTO_SLOTS, type SitePhotoSlot } from '@/lib/site-photos';
 import { PUBLIC_SITE_URL } from '@/lib/site-url';
+import { requireSession } from '@/lib/auth';
 
 // One editor for a public page: its photos and its wording, top to bottom in the order they
 // appear on the live page. The text fields belong to the <form> in the body through their `form`
 // attribute, so photo uploads (each their own form — forms can't nest) can sit between them,
 // and the Save button in the sticky header submits the lot, like the project and journal editors.
 export async function PageEditor({ page }: { page: PageId }) {
+  await requireSession();
   const layout = PAGES[page];
   const formId = `${page}-wording`;
   const db = getDb();

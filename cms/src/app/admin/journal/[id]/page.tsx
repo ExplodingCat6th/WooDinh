@@ -9,10 +9,12 @@ import { PhotoUploadField } from '@/components/photo-upload-field';
 import { OrientationToggle } from '@/components/orientation-toggle';
 import { photoSrc } from '@/lib/photo-src';
 import { PUBLIC_SITE_URL } from '@/lib/site-url';
+import { requireSession } from '@/lib/auth';
 
 const FORM_ID = 'post-details';
 
 export default async function PostEditorPage({ params }: { params: Promise<{ id: string }> }) {
+  await requireSession();
   const { id } = await params;
   const db = getDb();
   const [post] = await db.select().from(posts).where(eq(posts.id, id)).limit(1);
