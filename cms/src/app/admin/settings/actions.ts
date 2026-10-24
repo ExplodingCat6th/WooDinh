@@ -4,11 +4,12 @@ import { eq } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 import { getDb } from '@/db';
 import { settings } from '@/db/schema';
-import { signOutEverywhere as signOutEverywhereAuth } from '@/lib/auth';
+import { signOutEverywhere as signOutEverywhereAuth, requireSession } from '@/lib/auth';
 import { triggerPublish } from '@/lib/publish';
 import { redirect } from 'next/navigation';
 
 export async function updateSettings(formData: FormData) {
+  await requireSession();
   const db = getDb();
   await db
     .update(settings)
@@ -29,6 +30,7 @@ export async function updateSettings(formData: FormData) {
 }
 
 export async function signOutEverywhereAction() {
+  await requireSession();
   await signOutEverywhereAuth();
   redirect('/login');
 }

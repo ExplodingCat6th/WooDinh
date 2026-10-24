@@ -3,6 +3,7 @@
 // stored and no email is sent. The OAuth round trip itself lives in app/login/google.
 import 'server-only';
 import { cookies } from 'next/headers';
+import { redirect } from 'next/navigation';
 import { createHash, randomBytes } from 'node:crypto';
 import { eq, and, gt } from 'drizzle-orm';
 import { getDb } from '@/db';
@@ -64,6 +65,15 @@ export async function getSessionEmail(): Promise<string | null> {
     .where(and(eq(sessions.tokenHash, hash), gt(sessions.expiresAt, new Date())))
     .limit(1);
   return rows[0]?.email ?? null;
+}
+
+// The admin layout redirects signed-out visitors, but that only covers rendering a page: every
+// server action is its own POST endpoint the layout never runs for. So each action calls this
+// first, and a request without a valid session is sent to the login page instead of acting.
+export async function requireSession() {
+  const email = await getSessionEmail();
+  if (!email) redirect('/login');
+  return email;
 }
 
 // "Sign out everywhere" from the Settings wireframe — every session for this email, not just

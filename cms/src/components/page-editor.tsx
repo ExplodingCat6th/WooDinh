@@ -1,6 +1,7 @@
 import { getDb } from '@/db';
 import { siteCopy, sitePhotos } from '@/db/schema';
-import { Field, Input, Textarea, LinkButton } from '@/components/ui';
+import { Field, LinkButton } from '@/components/ui';
+import { NotBlankInput, NotBlankTextarea } from '@/components/not-blank-field';
 import { SubmitButton, SaveScope, ScopedForm } from '@/components/submit-button';
 import { PhotoUploadField } from '@/components/photo-upload-field';
 import { saveWording, setSitePhoto, removeSitePhoto } from '@/app/admin/page-editor-actions';
@@ -24,8 +25,8 @@ export async function PageEditor({ page }: { page: PageId }) {
     const value = saved.get(f.key) ?? '';
     const common = { id: f.key, name: f.key, form: formId, defaultValue: value, required: true, maxLength: f.max };
     return f.kind === 'line'
-      ? <Input {...common} />
-      : <Textarea {...common} rows={f.kind === 'list' ? Math.min(14, Math.max(5, value.split('\n').length + 2)) : 3} />;
+      ? <NotBlankInput {...common} />
+      : <NotBlankTextarea {...common} rows={f.kind === 'list' ? Math.min(14, Math.max(5, value.split('\n').length + 2)) : 3} />;
   };
 
   const photoBox = (slot: SitePhotoSlot) => {

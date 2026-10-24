@@ -9,8 +9,10 @@ import { getDb } from '@/db';
 import { projects, projectPhotos } from '@/db/schema';
 import { uniqueProjectSlug } from '@/lib/slug';
 import { triggerPublish } from '@/lib/publish';
+import { requireSession } from '@/lib/auth';
 
 export async function createProject() {
+  await requireSession();
   const db = getDb();
   const slug = await uniqueProjectSlug('untitled-project');
   const [{ next }] = await db.select({ next: max(projects.position) }).from(projects);
@@ -22,6 +24,7 @@ export async function createProject() {
 }
 
 export async function updateProject(id: string, formData: FormData) {
+  await requireSession();
   const db = getDb();
   const title = String(formData.get('title') ?? '').trim() || 'Untitled project';
   const slug = await uniqueProjectSlug(title, id);
@@ -50,6 +53,7 @@ export async function updateProject(id: string, formData: FormData) {
 }
 
 export async function deleteProject(id: string) {
+  await requireSession();
   const db = getDb();
   const photos = await db.select().from(projectPhotos).where(eq(projectPhotos.projectId, id));
   const [proj] = await db.select({ leadPhotoUrl: projects.leadPhotoUrl }).from(projects).where(eq(projects.id, id)).limit(1);
@@ -69,6 +73,7 @@ export async function deleteProject(id: string) {
 // position order) — simpler than full drag-and-drop and gives the same end result: the order
 // here is what the public Past Works grid shows.
 export async function moveProject(id: string, direction: 'up' | 'down') {
+  await requireSession();
   const db = getDb();
   const [row] = await db.select().from(projects).where(eq(projects.id, id)).limit(1);
   if (!row) return;
@@ -88,6 +93,7 @@ export async function moveProject(id: string, direction: 'up' | 'down') {
 }
 
 export async function setLeadPhoto(id: string, formData: FormData) {
+  await requireSession();
   const file = formData.get('photo') as File | null;
   if (!file || file.size === 0) return;
   const db = getDb();
@@ -101,12 +107,14 @@ export async function setLeadPhoto(id: string, formData: FormData) {
 }
 
 export async function setLeadPhotoOrientation(id: string, portrait: boolean) {
+  await requireSession();
   const db = getDb();
   await db.update(projects).set({ leadPhotoPortrait: portrait }).where(eq(projects.id, id));
   revalidatePath(`/admin/past-works/${id}`);
 }
 
 export async function addDetailPhoto(id: string, formData: FormData) {
+  await requireSession();
   const file = formData.get('photo') as File | null;
   if (!file || file.size === 0) return;
   const db = getDb();
@@ -121,6 +129,7 @@ export async function addDetailPhoto(id: string, formData: FormData) {
 }
 
 export async function removeDetailPhoto(photoId: string, projectId: string) {
+  await requireSession();
   const db = getDb();
   const [photo] = await db.select().from(projectPhotos).where(eq(projectPhotos.id, photoId)).limit(1);
   await db.delete(projectPhotos).where(eq(projectPhotos.id, photoId));
@@ -129,6 +138,7 @@ export async function removeDetailPhoto(photoId: string, projectId: string) {
 }
 
 export async function listProjectsForAdmin() {
+  await requireSession();
   const db = getDb();
   const rows = await db.select().from(projects).orderBy(asc(projects.position));
   const counts = await db

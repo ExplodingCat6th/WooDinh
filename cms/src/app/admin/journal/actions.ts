@@ -9,8 +9,10 @@ import { getDb } from '@/db';
 import { posts } from '@/db/schema';
 import { uniquePostSlug } from '@/lib/slug';
 import { triggerPublish } from '@/lib/publish';
+import { requireSession } from '@/lib/auth';
 
 export async function createPost() {
+  await requireSession();
   const db = getDb();
   const slug = await uniquePostSlug('untitled-post');
   const today = new Date().toISOString().slice(0, 10);
@@ -22,6 +24,7 @@ export async function createPost() {
 }
 
 export async function updatePost(id: string, formData: FormData) {
+  await requireSession();
   const db = getDb();
   const title = String(formData.get('title') ?? '').trim() || 'Untitled post';
   const slug = await uniquePostSlug(title, id);
@@ -47,6 +50,7 @@ export async function updatePost(id: string, formData: FormData) {
 }
 
 export async function deletePost(id: string) {
+  await requireSession();
   const db = getDb();
   const [post] = await db.select({ photoUrl: posts.photoUrl }).from(posts).where(eq(posts.id, id)).limit(1);
   await db.delete(posts).where(eq(posts.id, id));
@@ -58,6 +62,7 @@ export async function deletePost(id: string) {
 }
 
 export async function setPostPhoto(id: string, formData: FormData) {
+  await requireSession();
   const file = formData.get('photo') as File | null;
   if (!file || file.size === 0) return;
   const db = getDb();
@@ -71,12 +76,14 @@ export async function setPostPhoto(id: string, formData: FormData) {
 }
 
 export async function setPostPhotoOrientation(id: string, portrait: boolean) {
+  await requireSession();
   const db = getDb();
   await db.update(posts).set({ photoPortrait: portrait }).where(eq(posts.id, id));
   revalidatePath(`/admin/journal/${id}`);
 }
 
 export async function listPostsForAdmin() {
+  await requireSession();
   const db = getDb();
   return db.select().from(posts).orderBy(desc(posts.date));
 }

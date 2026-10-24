@@ -1,5 +1,5 @@
 // One-off: copies the Home/About wording currently in build/content.mjs into the site_copy
-// table so the Page wording screen opens with it. Safe to re-run — it never overwrites a row
+// table so the Home and About editors open with it. Safe to re-run — it never overwrites a row
 // that already exists, so edits made in the CMS are kept.
 // Run: npx dotenv -e .env.local -- npx tsx scripts/seed-copy.ts
 import { getDb } from '../src/db';

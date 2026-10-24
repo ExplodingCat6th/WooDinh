@@ -9,11 +9,13 @@ import { triggerPublish } from '@/lib/publish';
 import { uploadPhoto } from '@/lib/upload-photo';
 import { fieldsOf, PAGES, type PageId } from '@/lib/site-copy';
 import { isSitePhotoSlot } from '@/lib/site-photos';
+import { requireSession } from '@/lib/auth';
 
 // Photos belong to the page that shows them, so uploads revalidate both editors.
 const revalidateEditors = () => { for (const page of Object.keys(PAGES)) revalidatePath(`/admin/${page}`); };
 
 export async function saveWording(page: PageId, formData: FormData) {
+  await requireSession();
   // The form marks every field required and caps its length, so a bad value only gets here
   // from a hand-made request: refuse the whole save rather than store a half-empty page.
   const rows = fieldsOf(page).map(({ key, label, max }) => {
@@ -34,6 +36,7 @@ export async function saveWording(page: PageId, formData: FormData) {
 }
 
 export async function setSitePhoto(slot: string, formData: FormData) {
+  await requireSession();
   const file = formData.get('photo') as File | null;
   if (!isSitePhotoSlot(slot) || !file || file.size === 0) return;
   const db = getDb();
@@ -51,6 +54,7 @@ export async function setSitePhoto(slot: string, formData: FormData) {
 }
 
 export async function removeSitePhoto(slot: string) {
+  await requireSession();
   if (!isSitePhotoSlot(slot)) return;
   const db = getDb();
   const [existing] = await db.select().from(sitePhotos).where(eq(sitePhotos.slot, slot)).limit(1);
