@@ -1,8 +1,7 @@
 // Database schema for the WooDinh Workshop CMS.
 // projects/posts are the CMS-owned content that the public site's build reads at build time.
-// Home/About prose stays out of here — it lives in ../../../build/content.mjs, per the "not
-// editable here" note on the Settings wireframe (that copy changes rarely and its layout
-// depends on its length, so John sends wording through rather than typing it into a CMS field).
+// Home/About prose: the starting text lives in ../../../build/content.mjs, and the version John
+// edits in the CMS is the site_copy table below (overlaid on it at build time).
 import { pgTable, text, integer, boolean, timestamp, uuid } from 'drizzle-orm/pg-core';
 
 export const projects = pgTable('projects', {
@@ -76,6 +75,15 @@ export const settings = pgTable('settings', {
 export const sitePhotos = pgTable('site_photos', {
   slot: text('slot').primaryKey(),
   url: text('url').notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+// Editable Home/About wording, one row per field (keys listed in lib/site-copy.ts). A field with
+// no row falls back to the wording in build/content.mjs; scripts/seed-copy.ts fills the rows in
+// from it once, so the Page wording screen opens with the current text.
+export const siteCopy = pgTable('site_copy', {
+  key: text('key').primaryKey(),
+  value: text('value').notNull(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });
 

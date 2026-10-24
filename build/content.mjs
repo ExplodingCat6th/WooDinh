@@ -1,7 +1,7 @@
-// Static, rarely-changing site copy — nav labels, era headings, and the Home/About/Contact
-// prose. This is the "not editable here" material from the CMS Settings wireframe: it changes
-// about once a year and the hero layout depends on its length, so John sends wording through
-// rather than typing it into a CMS field.
+// Static site copy — nav labels, era headings, meta descriptions, the Contact wording, and the
+// built-in Home/About prose. The Home/About prose that John edits in the CMS (Page wording)
+// is saved in the site_copy table and overlaid on this by build.mjs; what is written here is
+// the starting text and the fallback if a field has no saved version.
 //
 // Everything else — projects, journal posts, location, timeline note, accepting-commissions,
 // Instagram — now lives in the Workshop CMS database and is pulled in at build time by

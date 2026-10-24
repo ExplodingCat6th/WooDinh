@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { getSettings } from '@/lib/auth';
 import { updateSettings, signOutEverywhereAction, setSitePhoto, removeSitePhoto } from './actions';
 import { Field, Input } from '@/components/ui';
@@ -95,8 +96,7 @@ export default async function SettingsPage() {
       <section className="mt-10 pt-8 border-t border-ply-edge">
         <h2 className="text-[11px] font-medium tracking-[0.1em] uppercase text-sawdust mb-2">Home and About wording</h2>
         <p className="text-[13px] text-sawdust leading-relaxed">
-          Not editable here. That copy changes about once a year and the hero layout depends on
-          its length — send John&apos;s wording through and it gets set directly in the site code.
+          The text on those pages is edited under <Link href="/admin/wording" className="text-jarrah underline underline-offset-2">Page wording</Link>.
         </p>
       </section>
     </div>

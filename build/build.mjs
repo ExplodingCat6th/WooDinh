@@ -5,14 +5,25 @@
 import { mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { site as staticSite, nav, eras, copy } from './content.mjs';
+import { site as staticSite, nav, eras, copy as staticCopy } from './content.mjs';
 import { fetchCmsContent } from './fetch-content.mjs';
 
 const OUT = join(dirname(fileURLToPath(import.meta.url)), '..', 'site');
 
 async function main() {
 
-const { projects, posts, settings, sitePhotos } = await fetchCmsContent();
+const { projects, posts, settings, sitePhotos, copyOverrides } = await fetchCmsContent();
+
+// Home/About wording edited in the CMS replaces the matching entry in content.mjs. A list in
+// content.mjs (paragraphs, principles, steps) is stored as blank-line-separated text.
+const copy = structuredClone(staticCopy);
+for (const [key, value] of Object.entries(copyOverrides)) {
+  const path = key.split('.');
+  const field = path.pop();
+  const parent = path.reduce((node, part) => node?.[part], copy);
+  if (!parent || !(field in parent)) { console.warn(`Ignoring saved wording for unknown field "${key}"`); continue; }
+  parent[field] = Array.isArray(parent[field]) ? value.split(/\n\s*\n/).map(t => t.trim()).filter(Boolean) : value;
+}
 const site = { ...staticSite, ...settings };
 const SITE_URL = (process.env.SITE_URL || site.url).replace(/\/$/, '');
 const absUrl = path => `${SITE_URL}/${path.replace(/^index\.html$/, '')}`;
