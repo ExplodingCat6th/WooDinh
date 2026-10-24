@@ -26,6 +26,8 @@ for (const [key, value] of Object.entries(copyOverrides)) {
 }
 const site = { ...staticSite, ...settings };
 const SITE_URL = (process.env.SITE_URL || site.url).replace(/\/$/, '');
+// Cloudflare Turnstile widget on the contact form; without a site key the form is unchanged.
+const TURNSTILE_SITE_KEY = process.env.TURNSTILE_SITE_KEY || '';
 const absUrl = path => `${SITE_URL}/${path.replace(/^index\.html$/, '')}`;
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -267,6 +269,7 @@ const contact = () => {
   const c = copy.contact;
   return page({
     id: 'contact', path: 'contact.html',
+    after: TURNSTILE_SITE_KEY ? '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>' : '',
     title: `Get in Touch — ${site.name}`,
     description: c.description,
     body: `
@@ -292,7 +295,8 @@ const contact = () => {
         <span class="field__hint" id="message-hint">Timber, rough dimensions, and when you’d like it.</span>
         <span class="field__error" id="message-error" aria-live="polite" hidden></span>
       </div>
-      <div class="hp" aria-hidden="true"><label>Leave this empty <input name="hp_field" type="text" tabindex="-1" autocomplete="off"></label></div>
+      <div class="hp" aria-hidden="true"><label>Leave this empty <input name="hp_field" type="text" tabindex="-1" autocomplete="off"></label></div>${TURNSTILE_SITE_KEY ? `
+      <div class="cf-turnstile" data-sitekey="${esc(TURNSTILE_SITE_KEY)}" data-appearance="interaction-only" data-theme="light"></div>` : ''}
       <div class="form-actions">
         <button class="btn btn--primary" type="submit">Send enquiry</button>
         <p class="form__status" role="alert" hidden></p>

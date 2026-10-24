@@ -8,6 +8,7 @@ import { getDb } from '@/db';
 import { enquiries } from '@/db/schema';
 import { getSettings } from '@/lib/auth';
 import { sendEnquiryEmail } from '@/lib/email';
+import { verifyTurnstile } from '@/lib/turnstile';
 
 // Origins the contact form may post from: the live domain (apex redirects to www, but both
 // are listed in case that changes), the Vercel address, and PUBLIC_SITE_URL if it is set.
@@ -27,6 +28,7 @@ const Body = z.object({
   email: z.string().trim().email().max(320),
   message: z.string().trim().min(1).max(5000),
   hp_field: z.string().optional(), // honeypot: real visitors never see it, so never fill it
+  turnstileToken: z.string().max(4096).optional(), // Cloudflare Turnstile token from the form's widget
 });
 
 // The endpoint is public and every accepted enquiry writes a row and sends an email, so cap
@@ -64,9 +66,20 @@ export async function POST(request: NextRequest) {
     return withCors(request, NextResponse.json({ error: 'Invalid enquiry.' }, { status: 400 }));
   }
 
-  const { hp_field, ...enquiry } = parsed.data;
+  const { hp_field, turnstileToken, ...enquiry } = parsed.data;
   // Bots get the same fake success as the client-side honeypot gives them.
   if (hp_field) return withCors(request, NextResponse.json({ ok: true }));
+
+  // With a Turnstile secret configured, only a submission carrying a genuine token gets any
+  // further — this is what stops a script posting fake enquiries to use up the hourly cap.
+  // Without one the check is off, so the site and CMS can be switched over in either order.
+  const turnstileSecret = process.env.TURNSTILE_SECRET_KEY;
+  if (turnstileSecret) {
+    const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
+    if (!(await verifyTurnstile(turnstileSecret, turnstileToken, ip))) {
+      return withCors(request, NextResponse.json({ error: 'Verification failed. Please try again.' }, { status: 400 }));
+    }
+  }
 
   const db = getDb();
   const since = new Date(Date.now() - WINDOW_MS);

@@ -109,6 +109,15 @@
       if (firstBad) { firstBad.focus(); return; }
       if (form.elements.hp_field.value) { form.hidden = true; document.getElementById('enquiry-sent').hidden = false; return; } // bots get a silent fake success
 
+      // With the Turnstile widget on the page, the check must have finished before sending.
+      const widget = form.querySelector('.cf-turnstile');
+      const token = widget && form.elements['cf-turnstile-response'] ? form.elements['cf-turnstile-response'].value : '';
+      if (widget && !token) {
+        status.textContent = 'One moment — checking that you are a person. Please press send again in a few seconds.';
+        status.hidden = false;
+        return;
+      }
+
       const endpoint = form.getAttribute('action');
       submit.disabled = true;
       try {
@@ -116,7 +125,7 @@
         const res = await fetch(endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({ name: form.elements.name.value.trim(), email: form.elements.email.value.trim(), message: form.elements.message.value.trim() }),
+          body: JSON.stringify({ name: form.elements.name.value.trim(), email: form.elements.email.value.trim(), message: form.elements.message.value.trim(), turnstileToken: token }),
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const done = document.getElementById('enquiry-sent');
@@ -125,6 +134,7 @@
         done.focus();
       } catch (err) {
         console.error(err);
+        if (window.turnstile) window.turnstile.reset(); // a token works once
         status.textContent = 'Sorry — your enquiry could not be sent. Please try again in a moment.';
         status.hidden = false;
         submit.disabled = false;
