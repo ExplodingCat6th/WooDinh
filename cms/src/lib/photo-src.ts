@@ -1,4 +1,4 @@
-const PUBLIC_SITE_URL = process.env.PUBLIC_SITE_URL || 'https://woodinh-website.vercel.app';
+import { PUBLIC_SITE_URL } from './site-url';
 
 // Uploaded photos are absolute Vercel Blob URLs. The two original hand-authored pieces still
 // store a path relative to the public site (assets/img/…), which only resolves over there —

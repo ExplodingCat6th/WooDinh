@@ -4,8 +4,8 @@ import { getDb } from '@/db';
 import { enquiries } from '@/db/schema';
 import { getSessionEmail } from '@/lib/auth';
 import { AdminNav } from '@/components/admin-nav';
+import { PUBLIC_SITE_URL } from '@/lib/site-url';
 
-const PUBLIC_SITE_URL = process.env.PUBLIC_SITE_URL || 'https://woodinh-website.vercel.app';
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const email = await getSessionEmail();

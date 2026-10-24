@@ -43,7 +43,7 @@ export async function GET(request: NextRequest) {
 
   if (!(await signInVerifiedEmail(claims.email))) return fail('notallowed');
 
-  const response = NextResponse.redirect(new URL('/admin/projects', origin));
+  const response = NextResponse.redirect(new URL('/admin/enquiries', origin));
   response.cookies.delete({ name: STATE_COOKIE, path: '/login/google' });
   return response;
 }

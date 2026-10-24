@@ -4,10 +4,11 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 const NAV = [
-  { href: '/admin/projects', label: 'Projects' },
-  { href: '/admin/journal', label: 'Journal' },
-  { href: '/admin/wording', label: 'Page wording' },
   { href: '/admin/enquiries', label: 'Enquiries' },
+  { href: '/admin/home', label: 'Home' },
+  { href: '/admin/about', label: 'About' },
+  { href: '/admin/past-works', label: 'Past Works' },
+  { href: '/admin/journal', label: 'Journal' },
   { href: '/admin/settings', label: 'Settings' },
 ];
 

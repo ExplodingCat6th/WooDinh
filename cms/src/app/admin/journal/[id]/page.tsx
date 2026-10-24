@@ -8,8 +8,8 @@ import { SubmitButton, SaveScope, ScopedForm } from '@/components/submit-button'
 import { PhotoUploadField } from '@/components/photo-upload-field';
 import { OrientationToggle } from '@/components/orientation-toggle';
 import { photoSrc } from '@/lib/photo-src';
+import { PUBLIC_SITE_URL } from '@/lib/site-url';
 
-const PUBLIC_SITE_URL = process.env.PUBLIC_SITE_URL || 'https://woodinh-website.vercel.app';
 const FORM_ID = 'post-details';
 
 export default async function PostEditorPage({ params }: { params: Promise<{ id: string }> }) {

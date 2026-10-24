@@ -3,7 +3,7 @@ import { createProject, listProjectsForAdmin, moveProject } from './actions';
 import { Badge } from '@/components/ui';
 import { SubmitButton, IconSubmitButton } from '@/components/submit-button';
 
-export default async function ProjectsPage() {
+export default async function PastWorksPage() {
   const all = await listProjectsForAdmin();
   const published = all.filter(p => p.status === 'published').length;
   const drafts = all.length - published;
@@ -15,13 +15,13 @@ export default async function ProjectsPage() {
   return (
     <div className="p-10 max-w-[1100px]">
       <div className="flex items-start justify-between mb-1">
-        <h1 className="font-display text-[28px] font-semibold text-oiled">Projects</h1>
+        <h1 className="font-display text-[28px] font-semibold text-oiled">Past Works</h1>
         <form action={createProject}>
           <SubmitButton pendingLabel="Creating…">+ New project</SubmitButton>
         </form>
       </div>
       <p className="text-[13px] text-sawdust mb-8">
-        {published} published · {drafts} draft{drafts === 1 ? '' : 's'}
+        {published} published · {drafts} draft{drafts === 1 ? '' : 's'}. Published projects appear on the Past Works page; ones marked Featured also appear under Selected work on Home.
       </p>
 
       {eras.map(era => {
@@ -45,7 +45,7 @@ export default async function ProjectsPage() {
                 {rows.map(p => (
                   <tr key={p.id} className="border-t border-ply-edge">
                     <td className="py-3">
-                      <Link href={`/admin/projects/${p.id}`} className="font-medium text-oiled hover:text-jarrah">
+                      <Link href={`/admin/past-works/${p.id}`} className="font-medium text-oiled hover:text-jarrah">
                         {p.title}
                       </Link>
                     </td>

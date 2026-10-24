@@ -18,7 +18,7 @@ export async function createProject() {
     .insert(projects)
     .values({ slug, title: 'Untitled project', position: (next ?? 0) + 1 })
     .returning({ id: projects.id });
-  redirect(`/admin/projects/${row.id}`);
+  redirect(`/admin/past-works/${row.id}`);
 }
 
 export async function updateProject(id: string, formData: FormData) {
@@ -45,8 +45,8 @@ export async function updateProject(id: string, formData: FormData) {
     .where(eq(projects.id, id));
 
   await triggerPublish();
-  revalidatePath(`/admin/projects/${id}`);
-  revalidatePath('/admin/projects');
+  revalidatePath(`/admin/past-works/${id}`);
+  revalidatePath('/admin/past-works');
 }
 
 export async function deleteProject(id: string) {
@@ -61,8 +61,8 @@ export async function deleteProject(id: string) {
   ]);
 
   await triggerPublish();
-  revalidatePath('/admin/projects');
-  redirect('/admin/projects');
+  revalidatePath('/admin/past-works');
+  redirect('/admin/past-works');
 }
 
 // Reorder within an era by swapping with the neighbour above/below (in that era's own
@@ -84,7 +84,7 @@ export async function moveProject(id: string, direction: 'up' | 'down') {
   await db.update(projects).set({ position: neighbour.position }).where(eq(projects.id, row.id));
   await db.update(projects).set({ position: row.position }).where(eq(projects.id, neighbour.id));
   await triggerPublish();
-  revalidatePath('/admin/projects');
+  revalidatePath('/admin/past-works');
 }
 
 export async function setLeadPhoto(id: string, formData: FormData) {
@@ -97,13 +97,13 @@ export async function setLeadPhoto(id: string, formData: FormData) {
   await db.update(projects).set({ leadPhotoUrl: blob.url, updatedAt: new Date() }).where(eq(projects.id, id));
   if (proj?.leadPhotoUrl) await del(proj.leadPhotoUrl).catch(() => {});
 
-  revalidatePath(`/admin/projects/${id}`);
+  revalidatePath(`/admin/past-works/${id}`);
 }
 
 export async function setLeadPhotoOrientation(id: string, portrait: boolean) {
   const db = getDb();
   await db.update(projects).set({ leadPhotoPortrait: portrait }).where(eq(projects.id, id));
-  revalidatePath(`/admin/projects/${id}`);
+  revalidatePath(`/admin/past-works/${id}`);
 }
 
 export async function addDetailPhoto(id: string, formData: FormData) {
@@ -117,7 +117,7 @@ export async function addDetailPhoto(id: string, formData: FormData) {
 
   const blob = await uploadPhoto(`projects/${id}/detail`, file);
   await db.insert(projectPhotos).values({ projectId: id, url: blob.url, position: (next ?? -1) + 1 });
-  revalidatePath(`/admin/projects/${id}`);
+  revalidatePath(`/admin/past-works/${id}`);
 }
 
 export async function removeDetailPhoto(photoId: string, projectId: string) {
@@ -125,7 +125,7 @@ export async function removeDetailPhoto(photoId: string, projectId: string) {
   const [photo] = await db.select().from(projectPhotos).where(eq(projectPhotos.id, photoId)).limit(1);
   await db.delete(projectPhotos).where(eq(projectPhotos.id, photoId));
   if (photo) await del(photo.url).catch(() => {});
-  revalidatePath(`/admin/projects/${projectId}`);
+  revalidatePath(`/admin/past-works/${projectId}`);
 }
 
 export async function listProjectsForAdmin() {

@@ -1,55 +1,65 @@
-// The Home and About wording John can edit. `key` is a path into `copy` in build/content.mjs
-// (build/build.mjs overlays the saved value onto that path), `kind` is how it is typed here:
-// a single line, a short passage, or a list whose items are separated by blank lines.
-// Meta descriptions, nav labels and the photo captions stay in content.mjs.
+// What John can edit on the Home and About pages, laid out in the order it appears on each
+// public page so the editor reads top to bottom like the page does.
+//
+// A text field's `key` is a path into `copy` in build/content.mjs (build/build.mjs overlays the
+// saved value onto that path); `kind` is how it is typed: a single line, a short passage, or a
+// list whose items are separated by blank lines. A photo's slot is stored in site_photos and
+// matched by name in build/build.mjs. Meta descriptions, nav labels, the Contact wording and
+// photo captions are not editable and stay in content.mjs.
+import type { SitePhotoSlot } from './site-photos';
+
 export type CopyKind = 'line' | 'text' | 'list';
 export type CopyField = { key: string; label: string; hint?: string; kind: CopyKind; max: number };
+export type Block =
+  | { kind: 'field'; field: CopyField }
+  | { kind: 'photos'; slots: SitePhotoSlot[] }
+  | { kind: 'heading'; text: string };
+export type PageId = 'home' | 'about';
+export type PageLayout = { title: string; path: string; note: string; blocks: Block[] };
 
 const LIST_HINT = 'Leave a blank line between each one.';
+const field = (key: string, label: string, kind: CopyKind, max: number, hint?: string): Block => ({ kind: 'field', field: { key, label, kind, max, hint } });
+const photos = (...slots: SitePhotoSlot[]): Block => ({ kind: 'photos', slots });
+const heading = (text: string): Block => ({ kind: 'heading', text });
 
-export const WORDING: { page: 'Home' | 'About'; sections: { heading?: string; fields: CopyField[] }[] }[] = [
-  {
-    page: 'Home',
-    sections: [
-      {
-        fields: [
-          { key: 'home.headline', label: 'Headline', kind: 'line', max: 120, hint: 'Shown in large type at the top. One or two lines reads best — roughly 90 characters or fewer.' },
-          { key: 'home.lead', label: 'Lead sentence', kind: 'text', max: 400, hint: 'The larger line under the headline.' },
-          { key: 'home.body', label: 'Body', kind: 'list', max: 1500, hint: `Sits beside the lead, above the button. ${LIST_HINT}` },
-          { key: 'home.cta', label: 'Button label', kind: 'line', max: 60, hint: 'The button under the body that goes to the Contact page.' },
-        ],
-      },
+export const PAGES: Record<PageId, PageLayout> = {
+  home: {
+    title: 'Home',
+    path: '',
+    note: 'The projects under “Selected work” on this page are the ones marked Featured in Past Works.',
+    blocks: [
+      photos('hero'),
+      field('home.headline', 'Headline', 'line', 120, 'Shown in large type at the top. One or two lines reads best — roughly 90 characters or fewer.'),
+      field('home.lead', 'Lead sentence', 'text', 400, 'The larger line under the headline.'),
+      field('home.body', 'Body', 'list', 1500, `Sits beside the lead, above the button. ${LIST_HINT}`),
+      field('home.cta', 'Button label', 'line', 60, 'The button under the body that goes to the Contact page.'),
     ],
   },
-  {
-    page: 'About',
-    sections: [
-      {
-        fields: [
-          { key: 'about.intro', label: 'Introduction', kind: 'text', max: 500, hint: 'The large opening paragraph under the page title.' },
-          { key: 'about.company', label: 'About the company', kind: 'list', max: 3000, hint: `Paragraphs before the list of principles. ${LIST_HINT}` },
-          { key: 'about.principles', label: 'Principles', kind: 'list', max: 1500, hint: `Shown as a bulleted list, one bullet per item. ${LIST_HINT}` },
-          { key: 'about.guarantee', label: 'Guarantee', kind: 'text', max: 600 },
-        ],
-      },
-      {
-        heading: 'Founder history',
-        fields: [
-          { key: 'about.founder.heading', label: 'Heading', kind: 'line', max: 80 },
-          { key: 'about.founder.before', label: 'Story, before the photos', kind: 'list', max: 8000, hint: LIST_HINT },
-          { key: 'about.founder.after', label: 'Story, after the photos', kind: 'list', max: 1500, hint: LIST_HINT },
-        ],
-      },
-      {
-        heading: 'Commission process',
-        fields: [
-          { key: 'about.process.heading', label: 'Heading', kind: 'line', max: 80 },
-          { key: 'about.process.intro', label: 'Introduction', kind: 'text', max: 400 },
-          { key: 'about.process.steps', label: 'Steps', kind: 'list', max: 3000, hint: `Numbered automatically — write one step per item, without numbers. ${LIST_HINT}` },
-        ],
-      },
+  about: {
+    title: 'About',
+    path: 'about.html',
+    note: 'Top to bottom, in the order it appears on the page.',
+    blocks: [
+      field('about.intro', 'Introduction', 'text', 500, 'The large opening paragraph under the page title.'),
+      field('about.company', 'About the company', 'list', 3000, `Paragraphs before the list of principles. ${LIST_HINT}`),
+      field('about.principles', 'Principles', 'list', 1500, `Shown as a bulleted list, one bullet per item. ${LIST_HINT}`),
+      field('about.guarantee', 'Guarantee', 'text', 600),
+      photos('workshop'),
+      heading('Founder history'),
+      field('about.founder.heading', 'Section title', 'line', 80),
+      field('about.founder.before', 'Story, before the photos', 'list', 8000, LIST_HINT),
+      photos('toolbox', 'dovetails'),
+      field('about.founder.after', 'Story, after the photos', 'list', 1500, LIST_HINT),
+      photos('portrait'),
+      heading('Commission process'),
+      field('about.process.heading', 'Section title', 'line', 80),
+      field('about.process.intro', 'Introduction', 'text', 400),
+      field('about.process.steps', 'Steps', 'list', 3000, `Numbered automatically — write one step per item, without numbers. ${LIST_HINT}`),
     ],
   },
-];
+};
 
-export const ALL_COPY_FIELDS: CopyField[] = WORDING.flatMap(p => p.sections.flatMap(s => s.fields));
+export const fieldsOf = (page: PageId): CopyField[] =>
+  PAGES[page].blocks.flatMap(b => (b.kind === 'field' ? [b.field] : []));
+
+export const ALL_COPY_FIELDS: CopyField[] = (Object.keys(PAGES) as PageId[]).flatMap(fieldsOf);

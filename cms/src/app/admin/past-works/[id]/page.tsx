@@ -8,8 +8,8 @@ import { SubmitButton, SaveScope, ScopedForm, IconSubmitButton } from '@/compone
 import { PhotoUploadField } from '@/components/photo-upload-field';
 import { OrientationToggle } from '@/components/orientation-toggle';
 import { photoSrc } from '@/lib/photo-src';
+import { PUBLIC_SITE_URL } from '@/lib/site-url';
 
-const PUBLIC_SITE_URL = process.env.PUBLIC_SITE_URL || 'https://woodinh-website.vercel.app';
 const FORM_ID = 'project-details';
 
 export default async function ProjectEditorPage({ params }: { params: Promise<{ id: string }> }) {
@@ -36,7 +36,7 @@ export default async function ProjectEditorPage({ params }: { params: Promise<{ 
           the photo panel holds its own independent forms and HTML forms can't nest. */}
       <header className="sticky top-0 z-10 bg-sapwood/95 backdrop-blur border-b border-ply-edge px-10 py-4 flex items-center justify-between">
         <div>
-          <LinkButton href="/admin/projects" variant="ghost" className="mb-2 !px-3 !text-[11px]">← All projects</LinkButton>
+          <LinkButton href="/admin/past-works" variant="ghost" className="mb-2 !px-3 !text-[11px]">← Past Works</LinkButton>
           <h1 className="font-display text-[22px] font-semibold text-oiled">{project.title}</h1>
         </div>
         <div className="flex items-center gap-3">
