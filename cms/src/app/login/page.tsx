@@ -14,7 +14,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
     <main className="min-h-screen flex items-center justify-center px-6">
       <div className="w-full max-w-[380px]">
         <p className="font-display text-[23px] font-semibold text-oiled mb-1">
-          WooDinh<span className="text-jarrah">.</span>
+          WooDinh Craftsmen<span className="text-jarrah">.</span>
         </p>
         <p className="text-[11px] font-medium tracking-[0.1em] uppercase text-sawdust mb-10">Workshop CMS</p>
 

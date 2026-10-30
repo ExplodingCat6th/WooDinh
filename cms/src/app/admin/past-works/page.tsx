@@ -1,26 +1,25 @@
 import Link from 'next/link';
-import { createProject, listProjectsForAdmin, moveProject } from './actions';
-import { Badge } from '@/components/ui';
+import { createProject, listProjectsForAdmin, listErasForAdmin, moveProject } from './actions';
+import { Badge, LinkButton } from '@/components/ui';
 import { SubmitButton, IconSubmitButton } from '@/components/submit-button';
 import { requireSession } from '@/lib/auth';
 
 export default async function PastWorksPage() {
   await requireSession();
-  const all = await listProjectsForAdmin();
+  const [all, eras] = await Promise.all([listProjectsForAdmin(), listErasForAdmin()]);
   const published = all.filter(p => p.status === 'published').length;
   const drafts = all.length - published;
-  const eras: { id: string; heading: string }[] = [
-    { id: 'recent', heading: '2022 — Now' },
-    { id: 'earlier', heading: '2018 — 2021' },
-  ];
 
   return (
     <div className="p-10 max-w-[1100px]">
       <div className="flex items-start justify-between mb-1">
         <h1 className="font-display text-[28px] font-semibold text-oiled">Past Works</h1>
-        <form action={createProject}>
-          <SubmitButton pendingLabel="Creating…">+ New project</SubmitButton>
-        </form>
+        <div className="flex items-center gap-3">
+          <LinkButton href="/admin/past-works/eras" variant="ghost">Edit eras</LinkButton>
+          <form action={createProject}>
+            <SubmitButton pendingLabel="Creating…">+ New project</SubmitButton>
+          </form>
+        </div>
       </div>
       <p className="text-[13px] text-sawdust mb-8">
         {published} published · {drafts} draft{drafts === 1 ? '' : 's'}. Published projects appear on the Past Works page; ones marked Featured also appear under Selected work on Home.

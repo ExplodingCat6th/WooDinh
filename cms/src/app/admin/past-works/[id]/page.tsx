@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
-import { eq, isNotNull } from 'drizzle-orm';
+import { asc, eq, isNotNull } from 'drizzle-orm';
 import { getDb } from '@/db';
-import { projects, projectPhotos } from '@/db/schema';
+import { projects, projectPhotos, eras } from '@/db/schema';
 import { updateProject, deleteProject, setLeadPhoto, setLeadPhotoOrientation, addDetailPhoto, removeDetailPhoto } from '../actions';
 import { Field, Input, Select, Textarea, LinkButton } from '@/components/ui';
 import { SubmitButton, SaveScope, ScopedForm, IconSubmitButton } from '@/components/submit-button';
@@ -20,9 +20,10 @@ export default async function ProjectEditorPage({ params }: { params: Promise<{ 
   const [project] = await db.select().from(projects).where(eq(projects.id, id)).limit(1);
   if (!project) notFound();
 
-  const [photos, timberRows] = await Promise.all([
+  const [photos, timberRows, eraRows] = await Promise.all([
     db.select().from(projectPhotos).where(eq(projectPhotos.projectId, id)),
     db.select({ timber: projects.timber }).from(projects).where(isNotNull(projects.timber)),
+    db.select().from(eras).orderBy(asc(eras.position)),
   ]);
   const knownTimbers = [...new Set(timberRows.map(r => r.timber).filter(Boolean))] as string[];
 
@@ -61,10 +62,9 @@ export default async function ProjectEditorPage({ params }: { params: Promise<{ 
           </Field>
 
           <div className="grid grid-cols-2 gap-4">
-            <Field label="Era" htmlFor="era">
+            <Field label="Era" htmlFor="era" hint="Change the list under Past Works → Edit eras">
               <Select id="era" name="era" defaultValue={project.era}>
-                <option value="recent">2022 — Now</option>
-                <option value="earlier">2018 — 2021</option>
+                {eraRows.map(e => <option key={e.id} value={e.id}>{e.heading}</option>)}
               </Select>
             </Field>
             <Field label="Status" htmlFor="status">

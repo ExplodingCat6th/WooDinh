@@ -42,7 +42,7 @@ export async function updateSettings(formData: FormData) {
       try {
         await sendSecurityNotice(
           noticeRecipients(pick(before), actor),
-          'WooDinh CMS: sign-in or enquiry settings were changed',
+          'WooDinh Craftsmen CMS: sign-in or enquiry settings were changed',
           noticeText(changes, actor, new Date()),
         );
       } catch (err) {

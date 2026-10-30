@@ -21,7 +21,7 @@ export async function sendEnquiryEmail(to: string, enquiry: { name: string; emai
   }
   const { user, transport } = mail;
   await transport.sendMail({
-    from: `WooDinh website <${user}>`,
+    from: `WooDinh Craftsmen website <${user}>`,
     to,
     replyTo: { name: enquiry.name.replace(/[\r\n]+/g, ' '), address: enquiry.email },
     subject: `New enquiry — ${enquiry.name.replace(/[\r\n]/g, ' ')}`,
@@ -38,6 +38,6 @@ export async function sendSecurityNotice(to: string[], subject: string, text: st
     console.warn('[email] security notice not sent (Gmail not configured or no recipients):', subject);
     return false;
   }
-  await mail.transport.sendMail({ from: `WooDinh website <${mail.user}>`, to, subject, text });
+  await mail.transport.sendMail({ from: `WooDinh Craftsmen website <${mail.user}>`, to, subject, text });
   return true;
 }

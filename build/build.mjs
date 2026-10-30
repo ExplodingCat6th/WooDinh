@@ -1,18 +1,19 @@
 // Static site generator: node build/build.mjs  →  writes HTML into ./site (assets are authored in place).
 // Projects, journal posts and most of `site` now live in the CMS database — see
 // fetch-content.mjs. content.mjs keeps only what the wireframe's Settings screen calls
-// "not editable here": nav labels, the era headings, and Home/About/Contact prose.
+// "not editable here": nav labels and Home/About/Contact prose.
 import { mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { site as staticSite, nav, eras, copy as staticCopy } from './content.mjs';
+import { site as staticSite, nav, eras as staticEras, copy as staticCopy } from './content.mjs';
 import { fetchCmsContent } from './fetch-content.mjs';
 
 const OUT = join(dirname(fileURLToPath(import.meta.url)), '..', 'site');
 
 async function main() {
 
-const { projects, posts, settings, sitePhotos, copyOverrides } = await fetchCmsContent();
+const { projects, posts, settings, sitePhotos, copyOverrides, eras: cmsEras } = await fetchCmsContent();
+const eras = cmsEras.length ? cmsEras : staticEras;
 
 // Home/About wording edited in the CMS replaces the matching entry in content.mjs. A list in
 // content.mjs (paragraphs, principles, steps) is stored as blank-line-separated text.

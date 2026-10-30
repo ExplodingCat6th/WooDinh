@@ -10,7 +10,7 @@
 
 export const site = {
   name: 'WooDinh Craftsmen',
-  wordmark: 'WooDinh',
+  wordmark: 'WooDinh Craftsmen',
   url: 'https://www.woodinh-craftsmen.com.au', // canonical origin: canonical links, sitemap, share tags (apex redirects here)
 };
 
@@ -22,6 +22,7 @@ export const nav = [
   { id: 'contact', href: 'contact.html', label: 'Contact' },
 ];
 
+// Fallback only: the live era headings are edited in the CMS (eras table).
 export const eras = [
   { id: 'recent', heading: '2022 — Now' },
   { id: 'earlier', heading: '2018 — 2021' },

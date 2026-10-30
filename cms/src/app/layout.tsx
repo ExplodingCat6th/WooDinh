@@ -15,7 +15,7 @@ const publicSans = Public_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "WooDinh Workshop CMS",
+  title: "WooDinh Craftsmen Workshop CMS",
   description: "Content management for WooDinh Craftsmen.",
   robots: { index: false, follow: false },
 };

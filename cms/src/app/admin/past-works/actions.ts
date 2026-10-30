@@ -6,7 +6,7 @@ import { eq, max, sql as rawSql, asc, desc } from 'drizzle-orm';
 import { del } from '@vercel/blob';
 import { uploadPhoto } from '@/lib/upload-photo';
 import { getDb } from '@/db';
-import { projects, projectPhotos } from '@/db/schema';
+import { projects, projectPhotos, eras } from '@/db/schema';
 import { uniqueProjectSlug } from '@/lib/slug';
 import { triggerPublish } from '@/lib/publish';
 import { requireSession } from '@/lib/auth';
@@ -16,9 +16,10 @@ export async function createProject() {
   const db = getDb();
   const slug = await uniqueProjectSlug('untitled-project');
   const [{ next }] = await db.select({ next: max(projects.position) }).from(projects);
+  const [firstEra] = await db.select({ id: eras.id }).from(eras).orderBy(asc(eras.position)).limit(1);
   const [row] = await db
     .insert(projects)
-    .values({ slug, title: 'Untitled project', position: (next ?? 0) + 1 })
+    .values({ slug, title: 'Untitled project', position: (next ?? 0) + 1, ...(firstEra && { era: firstEra.id }) })
     .returning({ id: projects.id });
   redirect(`/admin/past-works/${row.id}`);
 }
@@ -29,13 +30,16 @@ export async function updateProject(id: string, formData: FormData) {
   const title = String(formData.get('title') ?? '').trim() || 'Untitled project';
   const slug = await uniqueProjectSlug(title, id);
   const year = formData.get('year') ? Number(formData.get('year')) : null;
+  const era = String(formData.get('era') ?? '');
+  const [validEra] = await db.select({ id: eras.id }).from(eras).where(eq(eras.id, era)).limit(1);
+  if (!validEra) throw new Error('Pick one of the listed eras.');
 
   await db
     .update(projects)
     .set({
       title,
       slug,
-      era: String(formData.get('era') ?? 'recent'),
+      era,
       year,
       timber: String(formData.get('timber') ?? '').trim() || null,
       dimensions: String(formData.get('dimensions') ?? '').trim() || null,
@@ -147,4 +151,9 @@ export async function listProjectsForAdmin() {
     .groupBy(projectPhotos.projectId);
   const countByProject = new Map(counts.map(c => [c.projectId, c.count]));
   return rows.map(r => ({ ...r, photoCount: (r.leadPhotoUrl ? 1 : 0) + (countByProject.get(r.id) ?? 0) }));
+}
+
+export async function listErasForAdmin() {
+  await requireSession();
+  return getDb().select().from(eras).orderBy(asc(eras.position));
 }

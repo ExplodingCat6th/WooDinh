@@ -18,13 +18,15 @@ export async function fetchCmsContent() {
   }
   const sql = neon(process.env.DATABASE_URL);
 
-  const [projectRows, photoRows, postRows, settingsRows, sitePhotoRows, copyRows] = await Promise.all([
-    sql`SELECT * FROM projects WHERE status = 'published' ORDER BY era, position`,
+  const [projectRows, photoRows, postRows, settingsRows, sitePhotoRows, copyRows, eraRows] = await Promise.all([
+    sql`SELECT * FROM projects WHERE status = 'published' ORDER BY position`,
     sql`SELECT * FROM project_photos ORDER BY position`,
     sql`SELECT * FROM posts WHERE published = true ORDER BY date DESC`,
     sql`SELECT * FROM settings WHERE id = 'main' LIMIT 1`,
     sql`SELECT slot, url FROM site_photos`,
     sql`SELECT key, value FROM site_copy`,
+    // Eras are new: a database without the table yet just keeps content.mjs's two.
+    sql`SELECT id, heading FROM eras ORDER BY position`.catch(() => []),
   ]);
 
   const photosByProject = new Map();
@@ -78,5 +80,5 @@ export async function fetchCmsContent() {
   // Edited Home/About wording as { 'home.headline': '…' }; build.mjs overlays it on content.mjs.
   const copyOverrides = Object.fromEntries(copyRows.map(r => [r.key, r.value]));
 
-  return { projects, posts, settings, sitePhotos, copyOverrides };
+  return { projects, posts, settings, sitePhotos, copyOverrides, eras: eraRows.map(e => ({ id: e.id, heading: e.heading })) };
 }

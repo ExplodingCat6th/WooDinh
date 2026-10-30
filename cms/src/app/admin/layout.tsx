@@ -22,7 +22,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <aside className="w-[220px] shrink-0 border-r border-ply-edge bg-oak/40 flex flex-col">
         <div className="px-6 py-8">
           <p className="font-display text-[19px] font-semibold text-oiled">
-            WooDinh<span className="text-jarrah">.</span>
+            WooDinh Craftsmen<span className="text-jarrah">.</span>
           </p>
           <p className="text-[10px] font-medium tracking-[0.1em] uppercase text-sawdust mt-1">Workshop CMS</p>
         </div>

@@ -28,7 +28,7 @@ export function noticeRecipients(before: SecuritySettings, actor: string) {
 export function noticeText(changes: string[], actor: string, when: Date) {
   const time = when.toLocaleString('en-AU', { timeZone: 'Australia/Melbourne', dateStyle: 'medium', timeStyle: 'short' });
   return [
-    `A change was made in the WooDinh CMS on ${time} (Melbourne time), signed in as ${actor}:`,
+    `A change was made in the WooDinh Craftsmen CMS on ${time} (Melbourne time), signed in as ${actor}:`,
     '',
     ...changes.map(c => `  • ${c}`),
     '',

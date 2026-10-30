@@ -4,11 +4,20 @@
 // edits in the CMS is the site_copy table below (overlaid on it at build time).
 import { pgTable, text, integer, boolean, timestamp, uuid } from 'drizzle-orm/pg-core';
 
+// The Past Works groupings ("2022 — Now"), shown in position order. Projects point at one by id;
+// scripts/seed-eras.ts creates the original two ('recent', 'earlier'). build/content.mjs keeps the
+// same two as a fallback if this table is empty.
+export const eras = pgTable('eras', {
+  id: text('id').primaryKey(),
+  heading: text('heading').notNull(),
+  position: integer('position').notNull().default(0), // lower = higher on the page
+});
+
 export const projects = pgTable('projects', {
   id: uuid('id').primaryKey().defaultRandom(),
   slug: text('slug').notNull().unique(),
   title: text('title').notNull(),
-  era: text('era').notNull().default('recent'), // 'recent' | 'earlier' — matches site/build/content.mjs `eras`
+  era: text('era').notNull().default('recent'), // an `eras.id` below
   year: integer('year'),
   timber: text('timber'),
   dimensions: text('dimensions'),
